@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 
 export const repositorySourcePrefix = "https://github.com/kind-ui/charts/";
-export const documentationSource =
-  "https://github.com/kind-ui/charts/tree/main/apps/docs/content/docs";
+export const documentationSource = "https://kindui.dev/docs/charts/";
 
 /** @param {string} readme @param {string[]} packedFiles */
 export function assertDocumentationContract(readme, packedFiles) {

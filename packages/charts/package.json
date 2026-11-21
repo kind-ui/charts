@@ -7,7 +7,7 @@
     "url": "git+https://github.com/kind-ui/charts.git",
     "directory": "packages/charts"
   },
-  "homepage": "https://github.com/kind-ui/charts#readme",
+  "homepage": "https://kindui.dev/docs/charts/",
   "bugs": {
     "url": "https://github.com/kind-ui/charts/issues"
   },
@@ -29,7 +29,9 @@
     "area-chart",
     "pie-chart",
     "heatmap",
-    "sankey"
+    "sankey",
+    "shadcn",
+    "tailwindcss"
   ],
   "type": "module",
   "sideEffects": false,
