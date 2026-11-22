@@ -81,6 +81,12 @@ test("rejects missing or unsupported repository source links", () => {
     /Missing repository source/,
   );
 });
+test("rejects documentation links without a docs page", () => {
+  assert.throws(
+    () => check(`${readme}\n[missing](${documentationSource}components/missing/)`),
+    /Missing documentation page/,
+  );
+});
 test("rejects links outside the package and an unpacked license", () => {
   assert.throws(() => check(`${readme}\n[guide](../../docs/guide.md)`), /Link leaves the package/);
   assert.throws(

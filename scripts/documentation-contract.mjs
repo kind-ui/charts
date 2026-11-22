@@ -33,6 +33,17 @@ export function assertDocumentationContract(readme, packedFiles) {
         existsSync(new URL(`../${file}`, import.meta.url)),
         `Missing repository source: ${file}`,
       );
+    } else if (target.startsWith(documentationSource)) {
+      const page = target
+        .slice(documentationSource.length)
+        .split("#", 1)
+        .join("")
+        .replace(/\/$/, "");
+      const file = `apps/docs/content/docs/${page || "index"}.mdx`;
+      assert.ok(
+        existsSync(new URL(`../${file}`, import.meta.url)),
+        `Missing documentation page for ${target}: ${file}`,
+      );
     } else if (!/^(https?:|#)/.test(target)) {
       assert.ok(
         packedFiles.includes(target.split("#", 1).join("")),
