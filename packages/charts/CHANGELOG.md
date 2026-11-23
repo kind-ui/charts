@@ -1,5 +1,11 @@
 # @kind-ui/charts
 
+## 0.5.2
+
+### Patch Changes
+
+- af73d2b: Point the package homepage and README links to the live docs at kindui.dev.
+
 ## 0.5.1
 
 ### Patch Changes
