@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 
 export const repositorySourcePrefix = "https://github.com/kind-ui/charts/";
-export const documentationSource =
-  "https://github.com/kind-ui/charts/tree/main/apps/docs/content/docs";
+export const documentationSource = "https://kindui.dev/docs/charts/";
 
 /** @param {string} readme @param {string[]} packedFiles */
 export function assertDocumentationContract(readme, packedFiles) {
@@ -33,6 +32,17 @@ export function assertDocumentationContract(readme, packedFiles) {
       assert.ok(
         existsSync(new URL(`../${file}`, import.meta.url)),
         `Missing repository source: ${file}`,
+      );
+    } else if (target.startsWith(documentationSource)) {
+      const page = target
+        .slice(documentationSource.length)
+        .split("#", 1)
+        .join("")
+        .replace(/\/$/, "");
+      const file = `apps/docs/content/docs/${page || "index"}.mdx`;
+      assert.ok(
+        existsSync(new URL(`../${file}`, import.meta.url)),
+        `Missing documentation page for ${target}: ${file}`,
       );
     } else if (!/^(https?:|#)/.test(target)) {
       assert.ok(

@@ -2,7 +2,7 @@
 
 Composable, interactive charts for React and Next.js. Designed for builders and AI agents.
 
-[Documentation](https://github.com/kind-ui/charts/tree/main/apps/docs/content/docs) · [npm package](https://www.npmjs.com/package/@kind-ui/charts)
+[Documentation](https://kindui.dev/docs/charts/) · [npm package](https://www.npmjs.com/package/@kind-ui/charts)
 
 [![npm version](https://img.shields.io/npm/v/@kind-ui/charts)](https://www.npmjs.com/package/@kind-ui/charts)
 [![CI](https://github.com/kind-ui/charts/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kind-ui/charts/actions/workflows/ci.yml)
@@ -42,9 +42,9 @@ import { LineChart } from "@kind-ui/charts";
 
 Each chart takes `config`, an accessible name and explicit children such as `LineChart.XAxis`, `LineChart.Series` and `LineChart.Tooltip`. Add only the parts you need.
 
-Build that CSS with your Tailwind v4 Vite or PostCSS integration and import it at your application entry. In Next.js, import your CSS in the root layout and render interactive charts in a client component. The [installation guide](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/index.mdx) includes build configuration and required peer dependencies.
+Build that CSS with your Tailwind v4 Vite or PostCSS integration and import it at your application entry. In Next.js, import your CSS in the root layout and render interactive charts in a client component. The [installation guide](https://kindui.dev/docs/charts/) includes build configuration and required peer dependencies.
 
-Copy a [complete line chart example](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/line.mdx), including its data and explicit chart parts. Examples render only the graph; your application owns any accessible data alternative. The [package reference](packages/charts/README.md) covers API defaults and limits.
+Copy a [complete line chart example](https://kindui.dev/docs/charts/components/line/), including its data and explicit chart parts. Examples render only the graph; your application owns any accessible data alternative. The [package reference](packages/charts/README.md) covers API defaults and limits.
 
 ## Explore charts
 
@@ -52,12 +52,12 @@ Browse 13 chart families, with complete examples and code in the documentation:
 
 | Use case | Chart guides |
 | --- | --- |
-| Trends and comparisons | [Line](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/line.mdx) · [Area](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/area.mdx) · [Bar](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/bar.mdx) · [Combo](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/combo.mdx) |
-| Parts and progress | [Pie / Donut](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/pie.mdx) · [Radar](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/radar.mdx) · [Radial / Activity rings](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/radial.mdx) |
-| Relationships and distributions | [Scatter / Bubble](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/scatter.mdx) · [Heatmap](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/heatmap.mdx) · [Histogram](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/histogram.mdx) · [Box plot](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/box-plot.mdx) |
-| Flow and change | [Sankey](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/sankey.mdx) · [Waterfall](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/waterfall.mdx) |
+| Trends and comparisons | [Line](https://kindui.dev/docs/charts/components/line/) · [Area](https://kindui.dev/docs/charts/components/area/) · [Bar](https://kindui.dev/docs/charts/components/bar/) · [Combo](https://kindui.dev/docs/charts/components/combo/) |
+| Parts and progress | [Pie / Donut](https://kindui.dev/docs/charts/components/pie/) · [Radar](https://kindui.dev/docs/charts/components/radar/) · [Radial / Activity rings](https://kindui.dev/docs/charts/components/radial/) |
+| Relationships and distributions | [Scatter / Bubble](https://kindui.dev/docs/charts/components/scatter/) · [Heatmap](https://kindui.dev/docs/charts/components/heatmap/) · [Histogram](https://kindui.dev/docs/charts/components/histogram/) · [Box plot](https://kindui.dev/docs/charts/components/box-plot/) |
+| Flow and change | [Sankey](https://kindui.dev/docs/charts/components/sankey/) · [Waterfall](https://kindui.dev/docs/charts/components/waterfall/) |
 
-Explore [materials](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/guides/materials.mdx), [motion](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/guides/motion.mdx) and [accessibility](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/guides/accessibility.mdx) when adapting an example.
+Explore [materials](https://kindui.dev/docs/charts/guides/materials/), [motion](https://kindui.dev/docs/charts/guides/motion/) and [accessibility](https://kindui.dev/docs/charts/guides/accessibility/) when adapting an example.
 
 ## AI agents
 
@@ -67,7 +67,7 @@ Install the Kind UI consumer skill:
 npx skills add kind-ui/charts --skill kind-ui-charts
 ```
 
-Start with the [agent consumer guide](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/guides/ai-agents.mdx). The docs site serves each chart page as Markdown at `llms.mdx/docs/components/<family>.md`, with its example source and API tables. The example source also lives in [`apps/docs/examples/<family>/`](https://github.com/kind-ui/charts/tree/main/apps/docs/examples).
+Start with the [agent consumer guide](https://kindui.dev/docs/charts/guides/ai-agents/). The docs site serves each chart page as Markdown at `llms.mdx/docs/components/<family>.md`, with its example source and API tables. The example source also lives in [`apps/docs/examples/<family>/`](https://github.com/kind-ui/charts/tree/main/apps/docs/examples).
 
 ## Contribute
 

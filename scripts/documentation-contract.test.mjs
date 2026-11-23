@@ -21,7 +21,7 @@ test("quick-start README uses public imports, Tailwind setup and existing docume
 });
 test("rejects missing documentation, public package import and Tailwind setup", () => {
   assert.throws(
-    () => check(readme.replace(documentationSource, "https://example.com")),
+    () => check(readme.replaceAll(documentationSource, "https://example.com/")),
     /canonical documentation/,
   );
   assert.throws(() => check(withoutPublicImports(readme)), /public package import/);
@@ -79,6 +79,12 @@ test("rejects missing or unsupported repository source links", () => {
         `${readme}\n[recipe](${repositorySourcePrefix}blob/main/apps/docs/examples/missing.tsx)`,
       ),
     /Missing repository source/,
+  );
+});
+test("rejects documentation links without a docs page", () => {
+  assert.throws(
+    () => check(`${readme}\n[missing](${documentationSource}components/missing/)`),
+    /Missing documentation page/,
   );
 });
 test("rejects links outside the package and an unpacked license", () => {

@@ -2,7 +2,7 @@
 
 What is already decided, and what is known and open. The expert never re-raises a **Settled** item as a finding.
 
-Last reviewed: `87e2ab47` (docs rewrite integration)
+Last reviewed: `0d51448a` (kindui.dev docs links, #263)
 
 ## Settled
 

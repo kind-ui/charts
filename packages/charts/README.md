@@ -5,20 +5,19 @@ Recharts and Motion, with TypeScript APIs and examples for React and Next.js.
 It provides composable chart components, shared interaction, controlled visibility
 and optional animation. Compose a chart from styled family parts, then customize them through typed props.
 
-[Website](https://github.com/kind-ui/charts) ·
-[Documentation](https://github.com/kind-ui/charts/tree/main/apps/docs/content/docs) ·
-[Examples](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/line.mdx) ·
-[GitHub](https://github.com/kind-ui/charts)
+[Docs](https://kindui.dev/docs/charts/) ·
+[GitHub](https://github.com/kind-ui/charts) ·
+[Changelog](https://github.com/kind-ui/charts/blob/main/packages/charts/CHANGELOG.md)
 
 ## Chart types
 
 | Family | Charts |
 | --- | --- |
-| Cartesian | Line, Area, Bar, Combo |
-| Polar | Pie/Donut, Radar, Radial/ActivityRings |
-| Relationships | Scatter/Bubble, Heatmap |
-| Distributions | Histogram, BoxPlot |
-| Flow & change | Sankey, Waterfall |
+| Cartesian | [Line](https://kindui.dev/docs/charts/components/line/), [Area](https://kindui.dev/docs/charts/components/area/), [Bar](https://kindui.dev/docs/charts/components/bar/), [Combo](https://kindui.dev/docs/charts/components/combo/) |
+| Polar | [Pie/Donut](https://kindui.dev/docs/charts/components/pie/), [Radar](https://kindui.dev/docs/charts/components/radar/), [Radial/ActivityRings](https://kindui.dev/docs/charts/components/radial/) |
+| Relationships | [Scatter/Bubble](https://kindui.dev/docs/charts/components/scatter/), [Heatmap](https://kindui.dev/docs/charts/components/heatmap/) |
+| Distributions | [Histogram](https://kindui.dev/docs/charts/components/histogram/), [BoxPlot](https://kindui.dev/docs/charts/components/box-plot/) |
+| Flow & change | [Sankey](https://kindui.dev/docs/charts/components/sankey/), [Waterfall](https://kindui.dev/docs/charts/components/waterfall/) |
 
 Donut and Bubble use `PieChart` and `ScatterChart` composition.
 
@@ -42,7 +41,7 @@ and add `tailwindcss()` to the `plugins` array in `vite.config`. For Next.js, us
 `tailwindcss` and `@tailwindcss/postcss` with your PostCSS configuration. Import
 your CSS at the application entry or Next.js root layout, and place interactive
 Next.js chart code in a client component. The
-[installation guide](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/index.mdx) shows the
+[installation guide](https://kindui.dev/docs/charts/) shows the
 `@import` and `@source` lines for your CSS.
 
 The package has no stylesheet export. Components carry their default Tailwind
@@ -121,7 +120,7 @@ export function TasksChart() {
 }
 ```
 
-Use the [Line guide](https://github.com/kind-ui/charts/blob/main/apps/docs/content/docs/components/line.mdx)
+Use the [Line guide](https://kindui.dev/docs/charts/components/line/)
 for composition and customization. The documentation covers chart selection,
 peer requirements, styling, motion and accessibility; applications own their
 data, domains and business state.
