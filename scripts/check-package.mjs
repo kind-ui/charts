@@ -58,8 +58,9 @@ const pinnedConsumerVersions = Object.fromEntries(
   peerNames.map((name) => [name, rootManifest.devDependencies[name]]),
 );
 // Match the checked-in root lock for Motion's ranged implementation dependencies.
-// Ordinary npm host resolution stays independent and deliberately unpinned.
-for (const name of ["framer-motion", "motion-dom", "motion-utils"]) {
+// Ordinary npm host resolution stays independent and deliberately unpinned, except
+// csstype: 3.2.4 adds CSS `pathLength`, which breaks framer-motion's MotionStyle (TS2320).
+for (const name of ["framer-motion", "motion-dom", "motion-utils", "csstype"]) {
   pinnedConsumerVersions[name] = packageIdentitySchema.parse(
     parseJson(await readFile(join(root, "node_modules", name, "package.json"), "utf8")),
   ).version;
@@ -175,6 +176,7 @@ try {
       devDependencies: {
         "@types/react": rootManifest.devDependencies["@types/react"],
         "@types/react-dom": rootManifest.devDependencies["@types/react-dom"],
+        csstype: pinnedConsumerVersions.csstype,
       },
     }),
   );
