@@ -1,6 +1,9 @@
 name: Docs
+# Runs only for pull requests into main (not stacked layers, not drafts) and pushes to main.
 on:
   pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ["apps/docs/**", "registry/**", "packages/charts/**", "scripts/**", "package.json", "package-lock.json", "tsconfig.base.json", ".github/workflows/docs.yml"]
   push:
     branches: [main]
@@ -13,6 +16,7 @@ concurrency:
 jobs:
   docs:
     name: "All docs checks"
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
