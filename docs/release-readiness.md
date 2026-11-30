@@ -59,7 +59,7 @@ checksum, npm integrity, tool versions and consumer versions. GitHub runs additi
 identify the run and attempt. The package receipt alone proves the package gate;
 record the aggregate result alongside it.
 
-CI prepares and uploads the validated package/build candidate once on Node 22, then tests those exact consumer builds in four browser shards. Require the `All checks` completion check before treating the candidate as fully validated.
+CI prepares and uploads the validated package/build candidate once on Node 22, then tests those exact consumer builds in two browser shards. Require the `All checks` completion check before treating the candidate as fully validated.
 The release verifier rejects dirty sources, mismatched runs/attempts/checksums and
 integration evidence from different bytes. Publish the selected tested tarball
 with lifecycle scripts disabled. Never rebuild during publication. A package

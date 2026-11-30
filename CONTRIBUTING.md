@@ -28,7 +28,7 @@ Kind UI publishes `@kind-ui/charts` on npm. It remains before 1.0, with an open-
 - `npm run check:chart`: prepare the packed consumer, typecheck/build regression fixtures and run browser checks
 - `npm run check:fast`: lint, CI/release contracts, strict library typecheck and component tests
 - `npm run check:packed`: full packed-package gate, regression fixture typecheck/build and Next/Tailwind/Lucide build checks
-- `npm run check:browsers -- --shard=1/4`: browser shard against fixtures prepared by `check:packed`
+- `npm run check:browsers -- --shard=1/2`: browser shard against fixtures prepared by `check:packed`
 - `npm run check`: all fast, packed-package and browser gates locally
 
 Component tests exercise zero/missing values, formatting, filtering, composition errors and native semantics. Browser checks cover controlled state, keyboard behavior, refs, resize and independent containers. The package gate checks required packed files, ESM import, and strict NodeNext/Bundler declaration resolution without workspace links. Its direct peers/type packages are pinned from the workspace; their installation may require npm registry access. Its small native Node tests prove missing outputs/docs and unwanted files fail validation. Each implementation PR must add its focused tests and include them in `check`. Package functionality must also be checked through packed public exports, rather than only workspace source imports.
@@ -49,7 +49,7 @@ Use `npm run pack:artifact` for a candidate that has also passed the isolated co
 
 ## Review expectations
 
-The retained receipt also identifies the source commit/dirty flag, tool versions and pinned consumer versions. It proves the package gate only. The `check:line-integrations` and `test:line-integrations` stages check deliberately pinned minimum and selected stable Vite/Next consumers, strict public declarations, SSR shells, browser hydration, Tailwind overrides and named Lucide icons for the same checksum. See [tested combinations](docs/compatibility.md) and [bundle measurements and budgets](docs/bundle-measurements.md). CI prepares the candidate and integration build evidence once, then gives the same packed-consumer production builds to four Playwright shards. The retained receipt proves package/build checks; require the aggregate completion checks before treating the candidate as browser-tested. See [first-release readiness](docs/release-readiness.md) for support boundaries, install examples and the remaining owner decisions; this does not authorize publication.
+The retained receipt also identifies the source commit/dirty flag, tool versions and pinned consumer versions. It proves the package gate only. The `check:line-integrations` and `test:line-integrations` stages check deliberately pinned minimum and selected stable Vite/Next consumers, strict public declarations, SSR shells, browser hydration, Tailwind overrides and named Lucide icons for the same checksum. See [tested combinations](docs/compatibility.md) and [bundle measurements and budgets](docs/bundle-measurements.md). CI prepares the candidate and integration build evidence once, then gives the same packed-consumer production builds to two Playwright shards. The retained receipt proves package/build checks; require the aggregate completion checks before treating the candidate as browser-tested. See [first-release readiness](docs/release-readiness.md) for support boundaries, install examples and the remaining owner decisions; this does not authorize publication.
 
 Evaluate proposals against Kind UI’s goals: performance, accessibility, extensibility, familiarity, and interoperability with agentic applications. Turn the relevant goals into focused acceptance checks; do not describe goals as guarantees before testing them.
 
@@ -83,7 +83,7 @@ not Git commits. CI uploads are separate from repository files and use the
 retention windows above. Intentional site images and reviewed snapshot baselines
 remain trackable; do not blanket-ignore image file extensions.
 
-CI runs on Node 22. Fast checks and the packed-package gate start independently;
+CI runs on Node 22, only for pull requests into `main` once they leave draft and for pushes to `main`; stacked layers get CI when they are retargeted to `main` and pushed. Fast checks and the packed-package gate start independently;
 browser shards wait only for packed fixture preparation and change detection.
 All four browser configurations receive `--shard`, with no tests excluded.
 Browser binaries are cached by Playwright version, OS and architecture; OS

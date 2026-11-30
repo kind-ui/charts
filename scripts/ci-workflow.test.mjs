@@ -29,13 +29,17 @@ test("routine CI artifacts expire quickly without shortening release retention",
   }
 });
 
-test("PR checks run without trigger exclusions and preserve required receipts", () => {
-  assert.equal(ci.on.pull_request, null);
+test("PR checks run only for main, skip drafts, and preserve required receipts", () => {
+  assert.deepEqual(ci.on.pull_request.branches, ["main"]);
+  assert.deepEqual(docs.on.pull_request.branches, ["main"]);
+  for (const workflow of [ci, docs, release]) assert.equal(workflow.on.schedule, undefined);
+  for (const job of [ci.jobs.changes, ci.jobs.fast, ci.jobs.packed, ci.jobs.check, docs.jobs.docs])
+    assert.match(job.if, /!github\.event\.pull_request\.draft/);
   assert.deepEqual(ci.on.push.branches, ["main"]);
   for (const [id, name] of [["check", "All checks"]]) {
     const job = ci.jobs[id];
     assert.equal(job.name, name);
-    assert.equal(job.if, "always()");
+    assert.match(job.if, /always\(\)/);
     assert.deepEqual(job.needs, ["changes", "fast", "packed", "playwright"]);
   }
   assert.equal(ci.jobs.fast.needs, undefined);
@@ -186,11 +190,11 @@ test("split CI covers all aggregate gates and sends shard args to every browser 
   ])
     assert.ok(scripts["check:packed"].includes(gate), `Missing gate: ${gate}`);
   assert.deepEqual(ci.jobs.playwright.needs, ["changes", "packed"]);
-  assert.equal(ci.jobs.playwright.if, "needs.changes.outputs.browsers == 'true'");
-  assert.deepEqual(ci.jobs.playwright.strategy.matrix.shard, [1, 2, 3, 4]);
+  assert.match(ci.jobs.playwright.if, /needs\.changes\.outputs\.browsers == 'true'/);
+  assert.deepEqual(ci.jobs.playwright.strategy.matrix.shard, [1, 2]);
   assert.equal(ci.jobs.playwright.strategy["fail-fast"], false);
   // biome-ignore lint/suspicious/noTemplateCurlyInString: Literal GitHub Actions expression.
-  assert.ok(ci.jobs.playwright.steps.some((s) => s.run?.includes("--shard=${{ matrix.shard }}/4")));
+  assert.ok(ci.jobs.playwright.steps.some((s) => s.run?.includes("--shard=${{ matrix.shard }}/2")));
   const runner = await read("scripts/run-checks.mjs");
   for (const suite of [
     "test:chart",
