@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "fumadocs-mdx/config";
 import {
   createFileSystemGeneratorCache,
@@ -6,8 +7,12 @@ import {
   remarkAutoTypeTable,
 } from "fumadocs-typescript";
 
+// Resolved from this module so a workspace host compiling these docs from its own root finds them.
 const generator = createGenerator({
-  cache: createFileSystemGeneratorCache(".next/fumadocs-typescript"),
+  tsconfigPath: fileURLToPath(new URL("tsconfig.json", import.meta.url)),
+  cache: createFileSystemGeneratorCache(
+    fileURLToPath(new URL(".next/fumadocs-typescript", import.meta.url)),
+  ),
 });
 
 const written = (type: string) => type.replace(/ \| undefined$/, "");
