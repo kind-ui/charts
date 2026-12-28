@@ -76,6 +76,12 @@ export const registryItems = [
     source: "apps/docs/examples/scatter/basic.tsx",
   },
   {
+    name: "treemap-chart",
+    title: "Treemap",
+    description: "Monthly cloud spend grouped by service, with a tooltip and legend.",
+    source: "apps/docs/examples/treemap/basic.tsx",
+  },
+  {
     name: "waterfall-chart",
     title: "Waterfall Chart",
     description: "Cash moving from a $120k opening balance to a $95k close.",

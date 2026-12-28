@@ -1,0 +1,123 @@
+---
+title: Treemap
+description: Compare parts of a hierarchy by area, color or both.
+---
+
+import TreemapExample from "../../../examples/treemap/basic";
+import TreemapGrowthExample from "../../../examples/treemap/growth";
+
+Use a treemap to compare the size of leaves inside a hierarchy when exact positions matter less than relative area.
+
+<Example caption="Hover a tile, or focus one and press the arrow keys, to inspect its value and hierarchy.">
+  <TreemapExample />
+
+  <include cwd lang="tsx">./examples/treemap/basic.tsx</include>
+</Example>
+
+## Installation
+
+```bash tab="shadcn"
+npx shadcn@latest add @kind-ui/treemap-chart
+```
+
+```bash tab="npm"
+npm install @kind-ui/charts motion recharts
+```
+
+## Composition
+
+```text
+TreemapChart
+├── TreemapChart.Groups
+├── TreemapChart.Tiles
+├── TreemapChart.Tooltip
+├── TreemapChart.Legend
+├── TreemapChart.ColorLegend
+├── TreemapChart.Breadcrumbs
+├── TreemapChart.DataTable
+└── TreemapChart.Content
+```
+
+`TreemapChart` normalizes the hierarchy, computes layout and owns navigation, inspection and selection state. It draws only the parts you add. `Tiles` includes fitted names and values by default.
+
+## Usage
+
+### Data and Area
+
+Use `{ id, label, value }` for leaves and `{ id, label, children }` for groups. Group totals come from their descendants. Values must be finite and nonnegative, and IDs must stay stable between updates.
+
+Pass `accessors` when your records use different field names. The chart keeps each original record on `node.datum`; it does not rewrite your data.
+
+### Drilldown and Color
+
+Set `depth={1}` to show one level at a time. Activating a group changes the view, and `Breadcrumbs` returns to its ancestors. Use `viewId` with `onViewChange` to own that state.
+
+`encoding` can color the same area by a categorical, sequential, diverging, threshold or custom metric. Missing metrics use the encoding's unknown color instead of becoming zero.
+
+<Example caption="Select a group to drill in. Area is stored data; color is monthly change.">
+  <TreemapGrowthExample />
+
+  <include cwd lang="tsx">./examples/treemap/growth.tsx</include>
+</Example>
+
+### Interaction and Ownership
+
+Arrow keys move between visible tiles and group headers. Home and End move to the first and last item. Enter or Space activates the focused item, and Escape dismisses inspection.
+
+Use `activeId` with `onActiveChange` for inspection, `selectedId` with `onSelectionChange` for application selection, and `onActivate` for click or keyboard activation without taking ownership. The shared legend focuses categories without changing geometry; set its interaction mode to visibility when hiding categories is intentional. See [Legend](../building-blocks/legend.mdx) for its controlled state and callbacks.
+
+### Loading, Empty and Invalid Data
+
+Set `loading` while data is pending. The chart keeps its size and shows a staggered placeholder that becomes still when the reader prefers reduced motion. Screen readers hear `loadingLabel` (`Loading chart` by default).
+
+An empty array or hierarchy with no positive area renders `empty`. Duplicate IDs, cycles, reused records and invalid values throw descriptive errors instead of producing misleading geometry.
+
+### Custom Rendering
+
+Use `tileProps` for native button props, styles, handlers and refs. Use `render` with `TreemapChart.Tile` when you need to replace each tile renderer while keeping the computed geometry and chart interaction:
+
+```tsx title="Rounded tiles"
+<TreemapChart.Tiles render={(props) => (
+  <TreemapChart.Tile {...props} style={{ borderRadius: 8 }} />
+)} />
+```
+
+Set `labels={false}` to omit fitted text, or pass tile children for custom content. `layout="stable"` retains rows across value and size updates.
+
+### Accessibility
+
+Give every chart an `aria-label` or `aria-labelledby`. Tiles are native buttons with one roving tab stop and spoken keyboard instructions. `Tooltip` works for pointer and keyboard inspection. Add `DataTable` when readers need a persistent tabular alternative; custom row cells require matching `headers`.
+
+## API Reference
+
+### TreemapChart
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/chart.tsx" name="TreemapChartOptions" type='Pick<TreemapChartProps, "data" | "accessors" | "encoding" | "config" | "aria-label" | "aria-labelledby" | "width" | "height" | "depth" | "padding" | "groupHeaderHeight" | "layout" | "animate" | "loading" | "loadingLabel" | "empty" | "formatValue" | "viewId" | "defaultViewId" | "onViewChange" | "activeId" | "defaultActiveId" | "onActiveChange" | "selectedId" | "defaultSelectedId" | "onSelectionChange" | "onActivate" | "interaction" | "visibleSeries" | "defaultVisibleSeries" | "onVisibleSeriesChange" | "frameProps">' />
+
+### TreemapChart.Tiles
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapTilesOptions" type='Pick<TreemapTilesProps, "labels" | "tileProps" | "render" | "children">' />
+
+### TreemapChart.Tile
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapTileOptions" type='Pick<TreemapTileProps, "node" | "labels" | "children">' />
+
+### TreemapChart.Groups
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapGroupsOptions" type='Pick<TreemapGroupsProps, "groupProps" | "headerProps" | "children">' />
+
+### TreemapChart.Tooltip
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapTooltipOptions" type='Pick<TreemapTooltipProps, "children" | "valueAnimation">' />
+
+### TreemapChart.Breadcrumbs
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapBreadcrumbsOptions" type='Pick<TreemapBreadcrumbsProps, "rootLabel">' />
+
+### TreemapChart.DataTable
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapDataTableOptions" type='Pick<TreemapDataTableProps, "caption" | "scope" | "headers" | "children" | "rowProps">' />
+
+<Caption>
+  `Groups`, `ColorLegend`, `Breadcrumbs` and `Content` take the props of their HTML element. `Tiles`, `Tile`, `Tooltip` and `DataTable` preserve native props and refs.
+</Caption>
