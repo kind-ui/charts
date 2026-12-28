@@ -47,6 +47,9 @@ const transition = {
 };
 test("the reviewed exact version changes only through a Changesets plan", () => {
   assert.deepEqual(chartsVersionPlan(status, previous), policy);
+  const docs = { name: "@kind-ui/charts-docs", oldVersion: "0.0.0", newVersion: "0.0.0" };
+  const withDocs = { releases: [...status.releases, { ...docs, type: "none", changesets: [] }] };
+  assert.deepEqual(chartsVersionPlan(withDocs, previous), policy);
   assertReleaseTransition(transition);
   assert.throws(() => assertReviewedVersion(policy, { ...manifest, version: "0.1.3" }));
 });
@@ -113,7 +116,7 @@ for (const [name, mutate] of [
   });
 
 test("only push or explicit validation on canonical main can enter the pipeline", () => {
-  const context = { repository: "bhaveshchow20/kind-ui", ref: "refs/heads/main", event: "push" };
+  const context = { repository: "kind-ui/charts", ref: "refs/heads/main", event: "push" };
   assertReleaseContext(context);
   assertReleaseContext({ ...context, event: "workflow_dispatch" });
   for (const bad of [

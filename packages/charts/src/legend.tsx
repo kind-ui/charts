@@ -18,11 +18,17 @@ export const legendButtonClassName =
 export type LegendProps = Omit<ComponentPropsWithRef<"ul">, "children"> & {
   /** Explicit ordered metadata identities; omitted keys do not appear in the legend. */
   itemKeys?: readonly string[];
-  /** Use the existing square color swatch instead of configured icons or symbols. */
+  /**
+   * Shows a color swatch for every item, ignoring each series' `icon`, `legendShape` and `pattern`.
+   * @default false
+   */
   hideIcon?: boolean;
-  /** Explicit series emphasis; visibility click behavior remains controlled by chart. */
+  /**
+   * Dims the other series while an item is hovered or focused. `"none"` turns it off; pressing an item still works.
+   * @default "series"
+   */
   emphasis?: "none" | "series";
-  /** Compose each item's noninteractive content; Kind retains list/button/state ownership. */
+  /** Renders each item's content inside its button. Keep it noninteractive; the legend owns the button and its state. */
   children?: (item: {
     key: string;
     label: string;
