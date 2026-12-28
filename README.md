@@ -48,11 +48,12 @@ Copy a [complete line chart example](https://kindui.dev/docs/charts/components/l
 
 ## Explore charts
 
-Browse 13 chart families, with complete examples and code in the documentation:
+Browse 14 chart families, with complete examples and code in the documentation:
 
 | Use case | Chart guides |
 | --- | --- |
 | Trends and comparisons | [Line](https://kindui.dev/docs/charts/components/line/) · [Area](https://kindui.dev/docs/charts/components/area/) · [Bar](https://kindui.dev/docs/charts/components/bar/) · [Combo](https://kindui.dev/docs/charts/components/combo/) |
+| Price intervals | [Candlestick](https://kindui.dev/docs/charts/components/candlestick/) |
 | Parts and progress | [Pie / Donut](https://kindui.dev/docs/charts/components/pie/) · [Radar](https://kindui.dev/docs/charts/components/radar/) · [Radial / Activity rings](https://kindui.dev/docs/charts/components/radial/) |
 | Relationships and distributions | [Scatter / Bubble](https://kindui.dev/docs/charts/components/scatter/) · [Heatmap](https://kindui.dev/docs/charts/components/heatmap/) · [Histogram](https://kindui.dev/docs/charts/components/histogram/) · [Box plot](https://kindui.dev/docs/charts/components/box-plot/) |
 | Flow and change | [Sankey](https://kindui.dev/docs/charts/components/sankey/) · [Waterfall](https://kindui.dev/docs/charts/components/waterfall/) |

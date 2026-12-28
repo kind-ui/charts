@@ -21,6 +21,12 @@ export const registryItems = [
     source: "apps/docs/examples/box-plot/basic.tsx",
   },
   {
+    name: "candlestick-chart",
+    title: "Candlestick Chart",
+    description: "Hourly OHLC prices with aligned volume, inspection and history navigation.",
+    source: "apps/docs/examples/candlestick/basic.tsx",
+  },
+  {
     name: "combo-chart",
     title: "Combo Chart",
     description: "Shipped units as bars, with capacity as an area and a dashed target line.",

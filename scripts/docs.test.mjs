@@ -90,3 +90,23 @@ test("every registry item ships an example its page shows", () => {
     );
   }
 });
+
+test("Candlestick ships its basic docs example through the flat registry", () => {
+  const item = registryItems.find(({ name }) => name === "candlestick-chart");
+  assert.deepEqual(item, {
+    name: "candlestick-chart",
+    title: "Candlestick Chart",
+    description: "Hourly OHLC prices with aligned volume, inspection and history navigation.",
+    source: "apps/docs/examples/candlestick/basic.tsx",
+  });
+});
+
+test("Candlestick documents custom marks and explicit gaps accessibly", () => {
+  const page = read(new URL("components/candlestick.mdx", content));
+  const updates = read(new URL("examples/candlestick/updates.tsx", docs));
+
+  assert.doesNotMatch(page, /CandlestickChart\.Series\n│\s+└── CandlestickChart\.Mark/);
+  assert.match(page, /`Mark` is the SVG helper for a custom `Series` `shape`/);
+  assert.match(updates, /frameProps=\{\{ "aria-describedby": gapDescriptionId \}\}/);
+  assert.match(updates, /className="sr-only">[\s\S]*Feed unavailable/);
+});

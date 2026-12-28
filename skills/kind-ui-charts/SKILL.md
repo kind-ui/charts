@@ -23,6 +23,7 @@ Inspect the consumer’s installed version before adapting a documented example.
    steps in [setup and verification](rules/setup-testing.md).
 
 Use the maintained docs examples for [Combo](https://github.com/kind-ui/charts/tree/main/apps/docs/examples/combo),
+[Candlestick](https://github.com/kind-ui/charts/tree/main/apps/docs/examples/candlestick),
 [Sankey](https://github.com/kind-ui/charts/tree/main/apps/docs/examples/sankey),
 [Heatmap](https://github.com/kind-ui/charts/tree/main/apps/docs/examples/heatmap),
 and [Line](https://github.com/kind-ui/charts/tree/main/apps/docs/examples/line).

@@ -1,0 +1,141 @@
+---
+title: Candlestick Chart
+description: Inspect OHLC prices, aligned volume and navigable market history.
+---
+
+import CandlestickExample from "../../../examples/candlestick/basic";
+import CandlestickUpdatesExample from "../../../examples/candlestick/updates";
+import CandlestickBoundedExample from "../../../examples/candlestick/bounded";
+
+Use a candlestick chart to inspect open, high, low and close values across ordered price intervals. Add volume, a current-price marker and history controls only when the feed needs them.
+
+<Example caption="Hover a candle, or focus the chart and press the arrow keys, to inspect its interval.">
+  <CandlestickExample />
+
+  <include cwd lang="tsx">./examples/candlestick/basic.tsx</include>
+</Example>
+
+## Installation
+
+```bash tab="shadcn"
+npx shadcn@latest add @kind-ui/candlestick-chart
+```
+
+```bash tab="npm"
+npm install @kind-ui/charts motion recharts
+```
+
+## Composition
+
+```text
+CandlestickChart
+├── CandlestickChart.Background
+├── CandlestickChart.Grid
+├── CandlestickChart.XAxis
+├── CandlestickChart.YAxis
+├── CandlestickChart.Series
+├── CandlestickChart.Volume
+├── CandlestickChart.Overlay
+├── CandlestickChart.ReferenceLine
+├── CandlestickChart.CurrentPrice
+├── CandlestickChart.Crosshair
+├── CandlestickChart.Tooltip
+├── CandlestickChart.Legend
+├── CandlestickChart.Readout
+├── CandlestickChart.Table
+├── CandlestickChart.Controls
+├── CandlestickChart.HistoryNavigator
+└── CandlestickChart.Content
+```
+
+`CandlestickChart` owns validated financial geometry, viewport state and keyboard/pointer inspection, and draws only the parts you add. `Series` draws the OHLC marks. `Mark` is the SVG helper for a custom `Series` `shape`, not a nested child. `Volume` uses the same time coordinates, while overlays stay on the price scale.
+
+## Usage
+
+### Data
+
+Pass ordered observations with unique times. OHLC values must satisfy `low <= open/close <= high`; volume must be nonnegative. Use `{ time, gap: true }` for a known missing interval instead of inventing prices. `timeMode` is `"epoch-ms"` for numeric timestamps or `"business-date"` for `YYYY-MM-DD`.
+
+Use `accessors` when your records have different field names. Formatters own display precision and units; the chart does not calculate indicators, exchange calendars, decimal arithmetic or tick-size rules.
+
+### Viewport and Inspection
+
+`defaultViewport` sets the initial logical range. Use `viewport` with `onViewportChange` when the application owns navigation, and `followLatest` to keep an appended interval at the latest edge without pulling a reader away from older history.
+
+Left/Right and Home/End move inspection. Enter or Space selects a candle, Escape clears it, Shift+arrows pan, Plus/Minus zoom and `0` fits the history. `Controls` and `HistoryNavigator` provide pointer alternatives to zooming and dragging.
+
+`CurrentPrice` follows the latest nongap close in the supplied observations; it is not an independent quote or trade. `Readout` is the persistent accessible value alternative. Add it with `className="sr-only"` when the graph should remain visually primary. Use `Table` only when the product explicitly needs a visible tabular alternative.
+
+### Immutable Updates
+
+Replace, append, correct or prepend observations without mutating the previous array. Replacements keep time identity, prepends preserve surviving history anchors and removing a selected interval clears the selection.
+
+<Example caption="Replace the partial interval or append the next one; the explicit gap remains a gap.">
+  <CandlestickUpdatesExample />
+
+  <include cwd lang="tsx">./examples/candlestick/updates.tsx</include>
+</Example>
+
+### Bounds and Overlays
+
+`priceBounds` validates every observation; `priceDomain` controls the visible clipping range. A log scale requires positive prices. `Overlay` reads a caller-computed value from each original row and joins gaps only when you opt into `connectNulls`.
+
+<Example caption="Custom accessors map bounded bid quotes into the OHLC contract.">
+  <CandlestickBoundedExample />
+
+  <include cwd lang="tsx">./examples/candlestick/bounded.tsx</include>
+</Example>
+
+### Motion, Loading and Empty Feeds
+
+Set `animate` to reveal the chart and animate the latest interval. Reduced-motion readers get immediate geometry. Set `loading` with a descriptive `loadingLabel`; use `empty` for a valid feed with no observations. Request errors, retry and cancellation remain application-owned.
+
+## API Reference
+
+### CandlestickChart
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/chart.tsx" name="CandlestickChartOptions" type='Pick<CandlestickChartProps<CandlestickRecord>, "config" | "data" | "timeMode" | "accessors" | "spacing" | "viewport" | "defaultViewport" | "onViewportChange" | "followLatest" | "overscan" | "selection" | "defaultSelection" | "onSelectionChange" | "onInspect" | "priceScale" | "autoscale" | "priceDomain" | "priceBounds" | "pricePadding" | "volumeRatio" | "formatTime" | "formatPrice" | "formatVolume" | "aria-label" | "aria-labelledby" | "animate" | "loading" | "loadingLabel" | "empty" | "legendPosition" | "frameProps">' />
+
+### CandlestickChart.Series
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/marks.tsx" name="CandlestickSeriesProps" />
+
+### CandlestickChart.Volume
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/marks.tsx" name="CandlestickVolumeProps" />
+
+### CandlestickChart.Overlay
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickOverlayProps" />
+
+### CandlestickChart.Readout
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickReadoutProps" />
+
+### CandlestickChart.Tooltip
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickTooltipProps" />
+
+### CandlestickChart.Table
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickTableProps" />
+
+### CandlestickChart.Crosshair
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickCrosshairProps" />
+
+### CandlestickChart.CurrentPrice
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/current-price.tsx" name="CandlestickCurrentPriceProps" />
+
+### CandlestickChart.Controls
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/controls.tsx" name="CandlestickControlsProps" />
+
+### CandlestickChart.HistoryNavigator
+
+<auto-type-table path="../../../../../packages/charts/src/candlestick/history-navigator.tsx" name="CandlestickHistoryNavigatorProps" />
+
+<Caption>
+  `CandlestickChart` also takes the supported presentation props of Recharts' [BarChart](https://recharts.github.io/en-US/api/BarChart/). Financial axes, scales, data, layout and responsive sizing remain chart-owned.
+</Caption>

@@ -13,7 +13,7 @@ and optional animation. Compose a chart from styled family parts, then customize
 
 | Family | Charts |
 | --- | --- |
-| Cartesian | [Line](https://kindui.dev/docs/charts/components/line/), [Area](https://kindui.dev/docs/charts/components/area/), [Bar](https://kindui.dev/docs/charts/components/bar/), [Combo](https://kindui.dev/docs/charts/components/combo/), Candlestick |
+| Cartesian | [Line](https://kindui.dev/docs/charts/components/line/), [Area](https://kindui.dev/docs/charts/components/area/), [Bar](https://kindui.dev/docs/charts/components/bar/), [Combo](https://kindui.dev/docs/charts/components/combo/), [Candlestick](https://kindui.dev/docs/charts/components/candlestick/) |
 | Polar | [Pie/Donut](https://kindui.dev/docs/charts/components/pie/), [Radar](https://kindui.dev/docs/charts/components/radar/), [Radial/ActivityRings](https://kindui.dev/docs/charts/components/radial/) |
 | Relationships | [Scatter/Bubble](https://kindui.dev/docs/charts/components/scatter/), [Heatmap](https://kindui.dev/docs/charts/components/heatmap/) |
 | Distributions | [Histogram](https://kindui.dev/docs/charts/components/histogram/), [BoxPlot](https://kindui.dev/docs/charts/components/box-plot/) |
