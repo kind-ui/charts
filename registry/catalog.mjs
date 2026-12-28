@@ -39,6 +39,12 @@ export const registryItems = [
     source: "apps/docs/examples/histogram/basic.tsx",
   },
   {
+    name: "funnel-chart",
+    title: "Funnel Chart",
+    description: "Checkout sessions across five ordered stages, with ratios and inspection.",
+    source: "apps/docs/examples/funnel/basic.tsx",
+  },
+  {
     name: "line-chart",
     title: "Line Chart",
     description: "Monthly visitors as one smooth line, with a tooltip and legend.",

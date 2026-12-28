@@ -1,0 +1,119 @@
+---
+title: Funnel Chart
+description: Compare supplied values across ordered stages.
+---
+
+import FunnelExample from "../../../examples/funnel/basic";
+import FunnelPipelineExample from "../../../examples/funnel/pipeline";
+import FunnelComparisonExample from "../../../examples/funnel/comparison";
+import FunnelOrientationExample from "../../../examples/funnel/orientation";
+
+Use a funnel chart when order matters and each stage has one supplied aggregate, such as sessions reaching each checkout step.
+
+<Example caption="Hover a stage, or focus it with the keyboard, to inspect its value and share of starting sessions.">
+  <FunnelExample />
+
+  <include cwd lang="tsx">./examples/funnel/basic.tsx</include>
+</Example>
+
+## Installation
+
+```bash tab="shadcn"
+npx shadcn@latest add @kind-ui/funnel-chart
+```
+
+```bash tab="npm"
+npm install @kind-ui/charts motion recharts
+```
+
+## Composition
+
+```text
+FunnelChart
+├── FunnelChart.Stages
+├── FunnelChart.Labels
+├── FunnelChart.Tooltip
+├── FunnelChart.DataTable
+├── FunnelChart.Legend
+└── FunnelChart.Content
+```
+
+`FunnelChart` owns the validated stage model, accessible name and interaction state, and draws only the parts you add. `Stages` draws the bands. The tooltip, labels, table and legend all read the same supplied records and formatting.
+
+## Usage
+
+### Ordered values and ratios
+
+Each standard record has a unique `id`, a `label` and a nonnegative `value`. Values stay in supplied order and may increase. `null` or `undefined` means unknown; `0` remains a measured zero.
+
+Set `denominator="first"` to compare every stage with the first, or `"previous"` to compare with the immediately preceding stage. Ratios are descriptive only: the chart does not infer conversion, drop-off, cohorts or event semantics. Omit `denominator` when those comparisons would be misleading.
+
+### Custom records
+
+Pass `accessors` for records that do not use the standard fields. The original record remains available as `stage.datum`, including in custom tooltip content:
+
+<Example caption="The pipeline keeps an increase, an unknown amount and a measured zero without sorting or filling them in.">
+  <FunnelPipelineExample />
+
+  <include cwd lang="tsx">./examples/funnel/pipeline.tsx</include>
+</Example>
+
+### Shared scales
+
+Set the same positive `scaleMax` on related funnels when their band widths need one comparison scale:
+
+<Example caption="Both cohorts use the July starting value as their shared scale maximum.">
+  <FunnelComparisonExample />
+
+  <include cwd lang="tsx">./examples/funnel/comparison.tsx</include>
+</Example>
+
+### Orientation and geometry
+
+`orientation="vertical"` progresses from top to bottom. `"horizontal"` progresses from left to right. `geometry="rectangle"` gives each stage a constant cross-section; `"trapezoid"` tapers a known stage toward the next known value.
+
+<Example caption="Switch orientation without changing stage order or ratio meaning.">
+  <FunnelOrientationExample />
+
+  <include cwd lang="tsx">./examples/funnel/orientation.tsx</include>
+</Example>
+
+### Interaction and accessibility
+
+Hover or focus a stage to show the floating tooltip and dim the others. Arrow keys follow supplied order; Home and End reach the first and last stages; Escape dismisses inspection. Click, Enter or Space highlights a stage when `interaction.markActivation` is `"matching-legend"`.
+
+Add `FunnelChart.DataTable` when readers need every value available as a table. Keep it visually present only when that duplicate representation helps the task; the chart already exposes its name, stages and tooltip to assistive technology.
+
+### Motion and loading
+
+Set `animate` to reveal settled stage geometry. Pass `{ revealDurationMs: 600 }` to change the duration. Reduced-motion readers see the final geometry immediately.
+
+Set `loading` while data is pending. The chart keeps its size and shows the shared top-to-bottom loading wave, or a static skeleton under reduced motion. Screen readers hear `loadingLabel`:
+
+```tsx
+<FunnelChart loading={isPending} loadingLabel="Loading checkout stages" {...props}>
+```
+
+An empty `data` array shows `empty` without mounting stage targets. Handle request failures before rendering the chart, or in an application error boundary; the chart validates supplied stage data synchronously.
+
+## API Reference
+
+### FunnelChart
+
+<auto-type-table path="../../../../../packages/charts/src/funnel.tsx" name="FunnelChartOptions" type='Pick<FunnelChartProps, "data" | "accessors" | "config" | "aria-label" | "aria-labelledby" | "aria-describedby" | "denominator" | "scaleMax" | "orientation" | "interaction" | "formatValue" | "formatRatio" | "ratioLabel" | "missingLabel" | "animate" | "loading" | "loadingLabel" | "empty" | "activeId" | "defaultActiveId" | "onActiveIdChange" | "legendPosition" | "frameProps">' />
+
+### FunnelChart.Stages
+
+<auto-type-table path="../../../../../packages/charts/src/funnel.tsx" name="FunnelStageOptions" type='Pick<FunnelStagesProps, "geometry" | "Shape" | "stageProps">' />
+
+### FunnelChart.Tooltip
+
+<auto-type-table path="../../../../../packages/charts/src/funnel.tsx" name="FunnelTooltipOptions" type='Pick<FunnelTooltipProps, "Content" | "valueAnimation">' />
+
+### FunnelChart.DataTable
+
+<auto-type-table path="../../../../../packages/charts/src/funnel.tsx" name="FunnelDataTableOptions" type='Pick<FunnelDataTableProps, "caption" | "columns">' />
+
+<Caption>
+  `FunnelChart` also takes Recharts' [FunnelChart](https://recharts.github.io/en-US/api/FunnelChart/) container props, including `width`, `height`, `responsive`, `margin` and native event handlers. Stage handlers and SVG attributes belong on `FunnelChart.Stages` through `stageProps`.
+</Caption>

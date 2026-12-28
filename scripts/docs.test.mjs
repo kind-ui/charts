@@ -90,3 +90,22 @@ test("every registry item ships an example its page shows", () => {
     );
   }
 });
+
+test("Funnel examples stay graph-first and expose inspection and orientation", () => {
+  const examples = ["basic", "pipeline", "comparison", "orientation"].map((name) => ({
+    name,
+    source: read(new URL(`examples/funnel/${name}.tsx`, docs)),
+  }));
+  for (const { name, source } of examples) {
+    assert.doesNotMatch(source, /FunnelChart\.(Labels|DataTable)|<table\b|<figcaption\b/, name);
+    assert.match(source, /FunnelChart\.Tooltip/, name);
+    assert.match(source, /FunnelChart\.Legend/, name);
+  }
+  const orientation = examples.find(({ name }) => name === "orientation");
+  assert.ok(orientation);
+  assert.match(orientation.source, /orientation=\{orientation\}/);
+  assert.doesNotMatch(
+    read(new URL("components/funnel.mdx", content)),
+    /\b(?:version|prerelease|unpublished)\b|@kind-ui\/charts@[\d^~]/i,
+  );
+});
