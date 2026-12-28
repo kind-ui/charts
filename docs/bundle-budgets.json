@@ -5,8 +5,8 @@
     "brotliQuality": 11
   },
   "tools": {
-    "vite": "8.3.1",
-    "rolldown": "1.2.12",
+    "vite": "8.3.8",
+    "rolldown": "1.2.19",
     "@tailwindcss/vite": "4.3.3",
     "@tailwindcss/node": "4.3.3",
     "@tailwindcss/oxide": "4.3.3",
@@ -312,26 +312,26 @@
     "treemap": {
       "baseline": {
         "js": {
-          "raw": 654152,
-          "gzip": 204877,
-          "brotli": 174822
+          "raw": 689721,
+          "gzip": 215460,
+          "brotli": 183302
         },
         "css": {
-          "raw": 35882,
-          "gzip": 6960,
-          "brotli": 6130
+          "raw": 35075,
+          "gzip": 6894,
+          "brotli": 6070
         }
       },
       "maximum": {
         "js": {
-          "raw": 686860,
-          "gzip": 215121,
-          "brotli": 183564
+          "raw": 724208,
+          "gzip": 226233,
+          "brotli": 192468
         },
         "css": {
-          "raw": 37677,
-          "gzip": 7308,
-          "brotli": 6437
+          "raw": 36829,
+          "gzip": 7239,
+          "brotli": 6374
         }
       }
     }

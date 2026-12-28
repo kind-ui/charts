@@ -56,6 +56,11 @@ export type LineSeriesProps<
   Value = ReturnType<DefaultLineDataKey>,
 > = Omit<StaticLineSeriesProps<DataPoint, Value>, "isAnimationActive">;
 export type LineChartProps = StaticLineChartProps & {
+  /**
+   * Draws the lines in on mount. Pass options to change the direction or duration, or `false` to turn it off.
+   * Reduced motion skips it.
+   * @default true
+   */
   animate?: boolean | LineAnimation | undefined;
 };
 export const MotionContext = createContext({ enabled: false, transition: defaultHover });
@@ -145,14 +150,15 @@ export function LineChart({
 }
 // Stop the previous target before retargeting or snapping, without remounting consumer DOM.
 function useAnimatedCoordinate(
-  target: number,
+  target: number | MotionValue<number>,
   enabled: boolean,
   transition: Transition,
   retained?: MotionValue<number>,
 ) {
-  const local = useMotionValue(target);
-  const value = retained ?? local;
+  const local = useMotionValue(typeof target === "number" ? target : target.get());
+  const value = typeof target === "number" ? (retained ?? local) : target;
   useLayoutEffect(() => {
+    if (typeof target !== "number") return;
     if (!enabled) {
       value.set(target);
       return;
@@ -272,7 +278,11 @@ export function AnimatedTooltipFrame({
   frameProps,
   children,
   motionEnabled,
-}: TooltipFrameProps & { motionEnabled?: boolean }) {
+}: Omit<TooltipFrameProps, "x" | "y"> & {
+  x: number | MotionValue<number>;
+  y: number | MotionValue<number>;
+  motionEnabled?: boolean;
+}) {
   const { enabled, transition } = use(MotionContext);
   const animate = motionEnabled ?? enabled;
   const movingX = useAnimatedCoordinate(x, animate, transition);

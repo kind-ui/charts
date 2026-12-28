@@ -1,110 +1,123 @@
 ---
 title: Treemap
-description: See where resources go, from categories to individual services.
+description: Compare parts of a hierarchy by area, color or both.
 ---
 
-<ChartExample id="treemap" />
-<TreemapDataAlternative id="treemap" />
+import TreemapExample from "../../../examples/treemap/basic";
+import TreemapGrowthExample from "../../../examples/treemap/growth";
+
+Use a treemap to compare the size of leaves inside a hierarchy when exact positions matter less than relative area.
+
+<Example caption="Hover a tile, or focus one and press the arrow keys, to inspect its value and hierarchy.">
+  <TreemapExample />
+
+  <include cwd lang="tsx">./examples/treemap/basic.tsx</include>
+</Example>
 
 ## Installation
 
-<ChartInstallation id="treemap" />
+```bash tab="shadcn"
+npx shadcn@latest add @kind-ui/treemap-chart
+```
+
+```bash tab="npm"
+npm install @kind-ui/charts motion recharts
+```
+
+## Composition
+
+```text
+TreemapChart
+├── TreemapChart.Groups
+├── TreemapChart.Tiles
+├── TreemapChart.Tooltip
+├── TreemapChart.Legend
+├── TreemapChart.ColorLegend
+├── TreemapChart.Breadcrumbs
+├── TreemapChart.DataTable
+└── TreemapChart.Content
+```
+
+`TreemapChart` normalizes the hierarchy, computes layout and owns navigation, inspection and selection state. It draws only the parts you add. `Tiles` includes fitted names and values by default.
 
 ## Usage
 
-Area shows each leaf's share. Color identifies its category. Inspect a tile for its value and hierarchy.
+### Data and Area
 
-```tsx title="Composition sketch"
-import { TreemapChart } from "@kind-ui/charts";
+Use `{ id, label, value }` for leaves and `{ id, label, children }` for groups. Group totals come from their descendants. Values must be finite and nonnegative, and IDs must stay stable between updates.
 
-<TreemapChart data={data} config={config} aria-label="Monthly cloud spend" animate>
-  <TreemapChart.Tiles />
-  <TreemapChart.Tooltip valueAnimation="shuffle" />
-  <TreemapChart.Legend />
-</TreemapChart>
-```
+Pass `accessors` when your records use different field names. The chart keeps each original record on `node.datum`; it does not rewrite your data.
 
-Use `{ id, label, value }` for a leaf and `{ id, label, children }` for a group. Keep IDs stable; group totals derive from their descendants. Values must be finite and nonnegative.
+### Drilldown and Color
 
-The legend emphasizes categories without changing geometry. `animate` and `valueAnimation="shuffle"` use the shared reduced-motion behavior.
+Set `depth={1}` to show one level at a time. Activating a group changes the view, and `Breadcrumbs` returns to its ancestors. Use `viewId` with `onViewChange` to own that state.
 
-Set `depth={1}` and render `Breadcrumbs` to drill down by click or keyboard.
+`encoding` can color the same area by a categorical, sequential, diverging, threshold or custom metric. Missing metrics use the encoding's unknown color instead of becoming zero.
 
-<ChartExample id="treemap-events" />
+<Example caption="Select a group to drill in. Area is stored data; color is monthly change.">
+  <TreemapGrowthExample />
 
-## Loading State
+  <include cwd lang="tsx">./examples/treemap/growth.tsx</include>
+</Example>
 
-Use the control to compare the mounted loading and ready states. `loadingLabel` names the pending state.
+### Interaction and Ownership
 
-<ChartExample id="treemap" variant="loading" />
+Arrow keys move between visible tiles and group headers. Home and End move to the first and last item. Enter or Space activates the focused item, and Escape dismisses inspection.
 
-### Empty and invalid data
+Use `activeId` with `onActiveChange` for inspection, `selectedId` with `onSelectionChange` for application selection, and `onActivate` for click or keyboard activation without taking ownership. The shared legend focuses categories without changing geometry; set its interaction mode to visibility when hiding categories is intentional. See [Legend](../building-blocks/legend.mdx) for its controlled state and callbacks.
 
-An empty array or hierarchy with no positive area shows `empty`. Invalid hierarchies throw descriptive errors instead of rendering misleading geometry.
+### Loading, Empty and Invalid Data
 
-## API reference
+Set `loading` while data is pending. The chart keeps its size and shows a staggered placeholder that becomes still when the reader prefers reduced motion. Screen readers hear `loadingLabel` (`Loading chart` by default).
 
-<ApiTable name="TreemapRootReference" />
+An empty array or hierarchy with no positive area renders `empty`. Duplicate IDs, cycles, reused records and invalid values throw descriptive errors instead of producing misleading geometry.
 
-### TreemapChart.Tiles
+### Custom Rendering
 
-`Tiles` iterates the computed rectangles. Its default `Tile` paints one positioned button and binds shared emphasis, selection, cursor inspection and keyboard navigation. Customize an individual renderer without building another interaction layer:
+Use `tileProps` for native button props, styles, handlers and refs. Use `render` with `TreemapChart.Tile` when you need to replace each tile renderer while keeping the computed geometry and chart interaction:
 
-```tsx
+```tsx title="Rounded tiles"
 <TreemapChart.Tiles render={(props) => (
   <TreemapChart.Tile {...props} style={{ borderRadius: 8 }} />
 )} />
 ```
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `labels` | `boolean` | `true` | Include fitted names and values inside tiles. |
-| `tileProps` | `(node) => button props` | — | Native styles, handlers, attributes and ref for each tile. |
-| `render` | `(props) => ReactNode` | `Tile` | Full renderer receiving the computed rectangle and native props. |
-| `children` | `ReactNode` or `(node) => ReactNode` | Fitted name and value | Custom content replaces the default label. |
+Set `labels={false}` to omit fitted text, or pass tile children for custom content. `layout="stable"` retains rows across value and size updates.
+
+### Accessibility
+
+Give every chart an `aria-label` or `aria-labelledby`. Tiles are native buttons with one roving tab stop and spoken keyboard instructions. `Tooltip` works for pointer and keyboard inspection. Add `DataTable` when readers need a persistent tabular alternative; custom row cells require matching `headers`.
+
+## API Reference
+
+### TreemapChart
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/chart.tsx" name="TreemapChartOptions" type='Pick<TreemapChartProps, "data" | "accessors" | "encoding" | "config" | "aria-label" | "aria-labelledby" | "width" | "height" | "depth" | "padding" | "groupHeaderHeight" | "layout" | "animate" | "loading" | "loadingLabel" | "empty" | "formatValue" | "viewId" | "defaultViewId" | "onViewChange" | "activeId" | "defaultActiveId" | "onActiveChange" | "selectedId" | "defaultSelectedId" | "onSelectionChange" | "onActivate" | "interaction" | "visibleSeries" | "defaultVisibleSeries" | "onVisibleSeriesChange" | "frameProps">' />
+
+### TreemapChart.Tiles
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapTilesOptions" type='Pick<TreemapTilesProps, "labels" | "tileProps" | "render" | "children">' />
 
 ### TreemapChart.Tile
 
-Each tile includes fitted text. Use `labels={false}` to omit it; native styles and `children` customize its presentation.
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapTileOptions" type='Pick<TreemapTileProps, "node" | "labels" | "children">' />
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `node` | `TreemapRectangle<T>` | Required | Supplied geometry, identity, original datum and values from `Tiles.render`. |
-| Native button props / ref | HTML button props | — | Consumer presentation and handlers; family inspection, emphasis and keyboard behavior remain bound. |
-| `children` | `ReactNode` | Fitted name and value | Custom content replaces the default label. |
+### TreemapChart.Groups
+
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapGroupsOptions" type='Pick<TreemapGroupsProps, "groupProps" | "headerProps" | "children">' />
 
 ### TreemapChart.Tooltip
 
-The family supplies ancestor context, the original leaf value and its share to the shared floating tooltip frame and row styling.
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapTooltipOptions" type='Pick<TreemapTooltipProps, "children" | "valueAnimation">' />
 
-| Prop | Default | Purpose |
-| --- | --- | --- |
-| `valueAnimation` | None | `"shuffle"` uses the shared rolling number. |
-| `children(item)` | Family readout | Custom content using the original datum and supplied values. |
-| Native div props / ref | — | Consumer presentation and semantics; the tooltip ID remains chart-owned. |
+### TreemapChart.Breadcrumbs
 
-### TreemapChart.Legend and optional parts
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapBreadcrumbsOptions" type='Pick<TreemapBreadcrumbsProps, "rootLabel">' />
 
-`Legend` is the shared legend mounted outside the plot. Its [props and interaction modes](/docs/chart-components/legend/) apply unchanged.
+### TreemapChart.DataTable
 
-| Part | Purpose |
-| --- | --- |
-| `Groups` | Optional group headers through `groupProps` / `headerProps`, with a positive `groupHeaderHeight`. |
-| `ColorLegend` | Numeric or categorical independent encoding, including unknown values. |
-| `Breadcrumbs` | Controlled hierarchy navigation; `rootLabel` names the dataset. |
-| `Content` / `DataTable` | Application content or an accessible table outside the plot. |
+<auto-type-table path="../../../../../packages/charts/src/treemap/parts.tsx" name="TreemapDataTableOptions" type='Pick<TreemapDataTableProps, "caption" | "scope" | "headers" | "children" | "rowProps">' />
 
-## Shared components
-
-Keep category colors, legend actions and tooltip presentation aligned with these components.
-
-| Component | Purpose |
-| --- | --- |
-| [Chart frame](/docs/chart-components/chart/) | Share colors, visibility, interaction and loading state. |
-| [SeriesConfig](/docs/chart-components/series-config/) | Name categories and define their colors. |
-| [Legend](/docs/chart-components/legend/) | Identify categories and focus by dimming other tiles. |
-| [Tooltip](/docs/chart-components/tooltip/) | Style the floating readout for the inspected tile. |
-
-Arrows and Home/End move between tiles and group headers. Enter/Space activates them; Escape dismisses inspection. Pair `viewId` with `onViewChange`, `activeId` with `onActiveChange`, and `selectedId` with `onSelectionChange` for controlled navigation, inspection and application selection. `onActivate` handles click or keyboard activation without taking ownership of selection. `interaction` separately owns shared legend focus or visibility. `rootShare`, `parentShare` and `viewShare` describe the supplied dataset, parent and current subtree respectively; zero denominators yield `null`.
-
-`layout="stable"` retains rows across value and size updates. For your own record shape, use `accessors`; `encoding` colors by a separate metric. Formatters and filtering remain consumer-owned.
+<Caption>
+  `Groups`, `ColorLegend`, `Breadcrumbs` and `Content` take the props of their HTML element. `Tiles`, `Tile`, `Tooltip` and `DataTable` preserve native props and refs.
+</Caption>

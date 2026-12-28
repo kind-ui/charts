@@ -124,6 +124,16 @@ test("treemap zero-area records remain in its table and missing color differs fr
   await expect(page.getByRole("tooltip")).toContainText("-20%");
 });
 
+test("custom data-table cells use their matching consumer-owned headers", async ({ page }) => {
+  await page.goto("/?custom-table");
+  const table = page.getByRole("table", { name: "Custom allocation values" });
+  await expect(table.getByRole("columnheader")).toHaveText("Custom name");
+  await expect(table.getByRole("columnheader")).toHaveCount(1);
+  await expect(table.getByRole("row").filter({ hasText: "Alpha" }).getByRole("cell")).toHaveCount(
+    1,
+  );
+});
+
 test("treemap leaves the theme surface visible between rounded tiles", async ({ page }) => {
   await page.goto("/");
   const plot = page.locator('[data-kind-ui="treemap"]');
@@ -1036,6 +1046,20 @@ test("treemap tooltip follows motion within the same tile and clamps on resize",
   if (!tooltip || !chart) throw new Error("Missing measured bounds");
   expect(tooltip.x + tooltip.width).toBeLessThanOrEqual(chart.x + chart.width + 1);
   expect(tooltip.y + tooltip.height).toBeLessThanOrEqual(chart.y + chart.height + 1);
+});
+
+test("cursor movement within one tile does not rerender treemap consumers", async ({ page }) => {
+  await page.goto("/?animate&shared-legend");
+  const alpha = tile(page, "a");
+  const box = await alpha.boundingBox();
+  if (!box) throw new Error("Missing tile");
+  await page.mouse.move(box.x + 10, box.y + 20);
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  const renders = page.getByRole("status", { name: "Treemap context renders" });
+  const activated = await renders.textContent();
+  await page.mouse.move(box.x + 30, box.y + 35);
+  await page.mouse.move(box.x + 45, box.y + 40);
+  await expect(renders).toHaveText(activated ?? "");
 });
 
 test("animated cursor inspection retargets continuously and clamps during resize", async ({

@@ -1,5 +1,5 @@
 "use client";
-import { motion } from "motion/react";
+import { motion, useTransform } from "motion/react";
 import {
   type ComponentPropsWithRef,
   type CSSProperties,
@@ -18,7 +18,12 @@ import { FamilyLegend, OutsidePlot } from "../family-root.js";
 import { TooltipItem, tooltipClassName } from "../tooltip-content.js";
 import { TooltipNumber } from "../tooltip-number.js";
 import { cn } from "../utils.js";
-import { type TreemapContextValue, type TreemapItem, useTreemap } from "./chart.js";
+import {
+  type TreemapContextValue,
+  type TreemapItem,
+  useTreemap,
+  useTreemapPointer,
+} from "./chart.js";
 import type { TreemapRectangle } from "./layout.js";
 import type { TreemapHierarchyNode, TreemapNode } from "./model.js";
 
@@ -353,6 +358,7 @@ export function TreemapTooltip<T = TreemapNode>({
   ...props
 }: TreemapTooltipProps<T>) {
   const context = useTreemap<T>();
+  const pointer = useTreemapPointer();
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const consumerRef = props.ref;
@@ -380,13 +386,11 @@ export function TreemapTooltip<T = TreemapNode>({
     observer.observe(element);
     return () => observer.disconnect();
   }, [element]);
+  const x = useTransform(pointer.x, (value) => value + 12);
+  const y = useTransform(pointer.y, (value) => value + 12);
   const node = context.items.get(context.activeId ?? "");
   if (!node || context.loading || context.tooltipDismissed || context.isHidden(node)) return null;
   const color = context.colors.colors.get(node.id);
-  const anchor = context.pointer ?? {
-    x: (node.rectangle?.x ?? 0) + (node.rectangle?.width ?? 0) / 2,
-    y: (node.rectangle?.y ?? 0) + 20,
-  };
   const maxX = Math.max(0, context.size.width - size.width);
   const maxY = Math.max(0, context.size.height - size.height);
   const formatted = context.formatValue(node.value, node);
@@ -396,8 +400,8 @@ export function TreemapTooltip<T = TreemapNode>({
     <div className="pointer-events-none absolute inset-0 z-20">
       <AnimatedTooltipFrame
         motionEnabled={context.animate}
-        x={Math.max(0, Math.min(anchor.x + 12, maxX))}
-        y={Math.max(0, Math.min(anchor.y + 12, maxY))}
+        x={x}
+        y={y}
         maxX={maxX}
         maxY={maxY}
         frameProps={undefined}
@@ -503,21 +507,23 @@ export function TreemapBreadcrumbs({ rootLabel = "All", ...props }: TreemapBread
     </OutsidePlot>
   );
 }
-export type TreemapDataTableProps<T = TreemapNode> = Omit<
-  ComponentPropsWithRef<"table">,
-  "children"
-> & {
+type TreemapDataTableBaseProps<T> = Omit<ComponentPropsWithRef<"table">, "children"> & {
   caption: string;
   scope?: "root" | "view";
-  children?: (node: TreemapItem<T>) => ReactNode;
-  /** Row attributes and handlers; the table's children renderer owns its cells. */
+  /** Row attributes and handlers; a custom row renderer owns its cells. */
   rowProps?: (
     node: TreemapHierarchyNode<T>,
   ) => Omit<ComponentPropsWithRef<"tr">, "children"> & { children?: never };
 };
+export type TreemapDataTableProps<T = TreemapNode> = TreemapDataTableBaseProps<T> &
+  (
+    | { headers?: never; children?: undefined }
+    | { headers: ReactNode; children: (node: TreemapItem<T>) => ReactNode }
+  );
 export function TreemapDataTable<T = TreemapNode>({
   caption,
   scope = "view",
+  headers,
   children,
   rowProps,
   ...props
@@ -577,13 +583,17 @@ export function TreemapDataTable<T = TreemapNode>({
           <caption>{caption}</caption>
           <thead>
             <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Path</th>
-              <th scope="col">Value</th>
-              <th scope="col">Root share</th>
-              <th scope="col">Parent share</th>
-              <th scope="col">View share</th>
-              <th scope="col">Color metric</th>
+              {headers ?? (
+                <>
+                  <th scope="col">Name</th>
+                  <th scope="col">Path</th>
+                  <th scope="col">Value</th>
+                  <th scope="col">Root share</th>
+                  <th scope="col">Parent share</th>
+                  <th scope="col">View share</th>
+                  <th scope="col">Color metric</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>

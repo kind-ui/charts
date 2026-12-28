@@ -1,5 +1,10 @@
 "use client";
-import { animateMini } from "motion/react";
+import {
+  animateMini,
+  animate as animateValue,
+  type MotionValue,
+  useMotionValue,
+} from "motion/react";
 import {
   type ComponentPropsWithRef,
   createContext,
@@ -99,7 +104,6 @@ export type TreemapChartProps<T = TreemapNode> = Omit<
     : { accessors: TreemapAccessors<T> });
 export type TreemapContextValue<T> = {
   model: TreemapModel<T>;
-  pointer: { x: number; y: number } | null;
   size: { width: number; height: number };
   isHidden: (node: TreemapHierarchyNode<T>) => boolean;
   isInactive: (node: TreemapHierarchyNode<T>) => boolean;
@@ -133,12 +137,22 @@ export type TreemapContextValue<T> = {
   register: (id: string, node: HTMLButtonElement | null) => void;
   focus: (id: string | null) => void;
 };
+type TreemapPointerValue = {
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+};
 const Context = createContext<TreemapContextValue<unknown> | null>(null);
+const PointerContext = createContext<TreemapPointerValue | null>(null);
 /** The type argument describes the caller-owned record; the chart retains that record unchanged. */
 export function useTreemap<T = TreemapNode>(): TreemapContextValue<T> {
   const context = use(Context);
   if (!context) throw new Error("Treemap components require TreemapChart");
   return context as unknown as TreemapContextValue<T>;
+}
+export function useTreemapPointer(): TreemapPointerValue {
+  const pointer = use(PointerContext);
+  if (!pointer) throw new Error("Treemap pointer components require TreemapChart");
+  return pointer;
 }
 const defaultFormat = (value: number) => String(value);
 const isAvailableControl = (element: HTMLElement | null | undefined): element is HTMLElement =>
@@ -286,9 +300,16 @@ function TreemapPlot<T>({
     isHidden(node) ||
     (interaction.selected !== null && !node.path.includes(interaction.selected)) ||
     (interaction.selected === null && inspectedRoot !== null && !node.path.includes(inspectedRoot));
-  const [tooltipPointer, setTooltipPointer] = useState<{ x: number; y: number } | null>(null);
   const [tooltipMounted, setTooltipMounted] = useState(false);
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const pointerMotion = useRef<{
+    x: ReturnType<typeof animateValue> | null;
+    y: ReturnType<typeof animateValue> | null;
+  }>({ x: null, y: null });
+  const reduced = useReducedMotion();
+  const motionEnabled = animate && !reduced && !loading;
 
   const root = useRef<HTMLDivElement | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -415,6 +436,15 @@ function TreemapPlot<T>({
       }),
     );
   }, [model, geometry, viewNodes, viewId]);
+  useLayoutEffect(() => {
+    if (pointer.current !== null) return;
+    const rectangle = items.get(activeId ?? "")?.rectangle;
+    if (!rectangle) return;
+    pointerMotion.current.x?.stop();
+    pointerMotion.current.y?.stop();
+    pointerX.set(rectangle.x + rectangle.width / 2);
+    pointerY.set(rectangle.y + 20);
+  }, [activeId, items, pointerX, pointerY]);
   const readItem = useCallback(
     (id: string | null) => (id === null ? null : (items.get(id) ?? null)),
     [items],
@@ -448,16 +478,28 @@ function TreemapPlot<T>({
   );
   const inspectPointer = useCallback(
     (event: React.PointerEvent, id: string) => {
+      const moving = pointer.current !== null;
       const stationary =
         pointer.current?.x === event.clientX && pointer.current?.y === event.clientY;
       pointer.current = { x: event.clientX, y: event.clientY };
       const bounds = root.current?.getBoundingClientRect();
-      if (bounds)
-        setTooltipPointer({ x: event.clientX - bounds.left, y: event.clientY - bounds.top });
+      if (bounds) {
+        const x = event.clientX - bounds.left;
+        const y = event.clientY - bounds.top;
+        pointerMotion.current.x?.stop();
+        pointerMotion.current.y?.stop();
+        if (moving && motionEnabled) {
+          pointerMotion.current.x = animateValue(pointerX, x, defaultHover);
+          pointerMotion.current.y = animateValue(pointerY, y, defaultHover);
+        } else {
+          pointerX.set(x);
+          pointerY.set(y);
+        }
+      }
       if (tooltipDismissed && stationary) return;
       setActive(id);
     },
-    [tooltipDismissed, setActive],
+    [tooltipDismissed, setActive, motionEnabled, pointerX, pointerY],
   );
   const setSelected = useCallback(
     (id: string | null) => {
@@ -484,7 +526,6 @@ function TreemapPlot<T>({
     },
     [loading, setSelected, setView, onActivate, readItem, interaction],
   );
-  const reduced = useReducedMotion();
   const tooltipId = useId();
   const [registeredVersion, setRegisteredVersion] = useState(0);
   const pendingRegistry = useRef(false);
@@ -716,7 +757,6 @@ function TreemapPlot<T>({
   }, [animate, reduced, loading]);
   const context: TreemapContextValue<TreemapRecords<T>> = {
     model,
-    pointer: tooltipPointer,
     size,
     isHidden,
     isInactive,
@@ -741,111 +781,116 @@ function TreemapPlot<T>({
     activate,
     focusedId,
     setFocused: (id) => {
-      setTooltipPointer(null);
+      pointer.current = null;
       setFocused(id);
     },
     dismiss: () => setDismissed(true),
     tooltipDismissed,
     tooltipId,
     loading,
-    animate: animate && !reduced && !loading,
+    animate: motionEnabled,
     groupHeaderHeight,
     formatValue,
     register,
     focus,
   };
+  const tooltipPointer = useMemo(() => ({ x: pointerX, y: pointerY }), [pointerX, pointerY]);
   return (
     <MotionContext value={{ enabled: context.animate, transition: defaultHover }}>
       <RegisterInteractionMotion enabled={context.animate} />
-      <Context value={context as unknown as TreemapContextValue<unknown>}>
-        {/* biome-ignore lint/a11y/useSemanticElements: Chart controls are not form fields. */}
-        <div
-          {...props}
-          ref={ref}
-          data-kind-ui="treemap"
-          role="group"
-          {...familyFrame({
-            width,
-            height,
-            style: props.style,
-            className: cn("relative text-[color:var(--foreground,inherit)]", props.className),
-          })}
-          aria-busy={loading || undefined}
-          onFocusCapture={(event) => {
-            props.onFocusCapture?.(event);
-            focusedInside.current = event.currentTarget.contains(event.target);
-            if (event.target instanceof HTMLElement) {
-              const entry = [...buttons.current].find(
-                ([, button]) => button === (event.target as EventTarget),
-              );
-              const node = entry ? model.byId.get(entry[0]) : undefined;
-              // React portal events retain chart ownership even outside the plot DOM.
-              lastFocusedControl.current = { element: event.target, path: node?.path ?? null };
-              if (!loading) loadingFocus.current = null;
-            }
-          }}
-          onBlurCapture={(event) => {
-            props.onBlurCapture?.(event);
-            if (
-              !(event.relatedTarget instanceof Node) ||
-              !event.currentTarget.contains(event.relatedTarget)
-            ) {
-              focusedInside.current = false;
-              const content = event.currentTarget.querySelector('[data-kind-ui="treemap-content"]');
-              const inertDisplacement =
-                (loading ||
-                  content?.hasAttribute("inert") ||
-                  (event.target instanceof Element &&
-                    event.target.closest("[hidden], [inert]") !== null)) &&
-                (event.relatedTarget === null ||
-                  event.relatedTarget === document.body ||
-                  event.relatedTarget === document.documentElement);
-              if (!inertDisplacement) {
-                lastFocusedControl.current = null;
-                loadingFocus.current = null;
-              }
-              setActive(null);
-            }
-          }}
-          onKeyDown={(event) => {
-            props.onKeyDown?.(event);
-            if (
-              !event.defaultPrevented &&
-              event.key === "Escape" &&
-              !loading &&
-              activeId !== null &&
-              tooltipMounted &&
-              !tooltipDismissed
-            ) {
-              event.preventDefault();
-              setDismissed(true);
-            }
-          }}
-        >
+      <PointerContext value={tooltipPointer}>
+        <Context value={context as unknown as TreemapContextValue<unknown>}>
+          {/* biome-ignore lint/a11y/useSemanticElements: Chart controls are not form fields. */}
           <div
-            data-kind-ui="treemap-content"
-            aria-hidden={loading || undefined}
-            inert={loading || undefined}
-            className={cn("absolute inset-0", loading && "invisible")}
+            {...props}
+            ref={ref}
+            data-kind-ui="treemap"
+            role="group"
+            {...familyFrame({
+              width,
+              height,
+              style: props.style,
+              className: cn("relative text-[color:var(--foreground,inherit)]", props.className),
+            })}
+            aria-busy={loading || undefined}
+            onFocusCapture={(event) => {
+              props.onFocusCapture?.(event);
+              focusedInside.current = event.currentTarget.contains(event.target);
+              if (event.target instanceof HTMLElement) {
+                const entry = [...buttons.current].find(
+                  ([, button]) => button === (event.target as EventTarget),
+                );
+                const node = entry ? model.byId.get(entry[0]) : undefined;
+                // React portal events retain chart ownership even outside the plot DOM.
+                lastFocusedControl.current = { element: event.target, path: node?.path ?? null };
+                if (!loading) loadingFocus.current = null;
+              }
+            }}
+            onBlurCapture={(event) => {
+              props.onBlurCapture?.(event);
+              if (
+                !(event.relatedTarget instanceof Node) ||
+                !event.currentTarget.contains(event.relatedTarget)
+              ) {
+                focusedInside.current = false;
+                const content = event.currentTarget.querySelector(
+                  '[data-kind-ui="treemap-content"]',
+                );
+                const inertDisplacement =
+                  (loading ||
+                    content?.hasAttribute("inert") ||
+                    (event.target instanceof Element &&
+                      event.target.closest("[hidden], [inert]") !== null)) &&
+                  (event.relatedTarget === null ||
+                    event.relatedTarget === document.body ||
+                    event.relatedTarget === document.documentElement);
+                if (!inertDisplacement) {
+                  lastFocusedControl.current = null;
+                  loadingFocus.current = null;
+                }
+                setActive(null);
+              }
+            }}
+            onKeyDown={(event) => {
+              props.onKeyDown?.(event);
+              if (
+                !event.defaultPrevented &&
+                event.key === "Escape" &&
+                !loading &&
+                activeId !== null &&
+                tooltipMounted &&
+                !tooltipDismissed
+              ) {
+                event.preventDefault();
+                setDismissed(true);
+              }
+            }}
           >
-            {children}
-          </div>
-          {loading ? (
-            <LoadingSkeletonSurface
-              family="treemap"
-              seed={loadingSeed}
-              width="100%"
-              height="100%"
-              design={(seed) => <TreemapLoadingDesign seed={seed} />}
-            />
-          ) : geometry.total <= 0 ? (
-            <div role="status" className="absolute inset-0 flex items-center justify-center">
-              {empty}
+            <div
+              data-kind-ui="treemap-content"
+              aria-hidden={loading || undefined}
+              inert={loading || undefined}
+              className={cn("absolute inset-0", loading && "invisible")}
+            >
+              {children}
             </div>
-          ) : null}
-          <LoadingStatus loading={loading} label={loadingLabel} />
-        </div>
-      </Context>
+            {loading ? (
+              <LoadingSkeletonSurface
+                family="treemap"
+                seed={loadingSeed}
+                width="100%"
+                height="100%"
+                design={(seed) => <TreemapLoadingDesign seed={seed} />}
+              />
+            ) : geometry.total <= 0 ? (
+              <div role="status" className="absolute inset-0 flex items-center justify-center">
+                {empty}
+              </div>
+            ) : null}
+            <LoadingStatus loading={loading} label={loadingLabel} />
+          </div>
+        </Context>
+      </PointerContext>
     </MotionContext>
   );
 }

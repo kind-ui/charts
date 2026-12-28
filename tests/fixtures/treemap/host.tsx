@@ -5,7 +5,7 @@ import {
   type TreemapColorEncoding,
   useTreemap,
 } from "@kind-ui/charts";
-import { Component, type ReactNode, Suspense, startTransition, useState } from "react";
+import { Component, type ReactNode, Suspense, startTransition, useRef, useState } from "react";
 
 type Record = {
   key: string;
@@ -60,10 +60,13 @@ function mapRecords(data: readonly Record[], f: (d: Record) => Record): readonly
 }
 function Inspector() {
   const chart = useTreemap<Record>();
+  const renders = useRef(0);
+  renders.current += 1;
   return (
     <TreemapChart.Content>
       <output aria-label="Resolved view">{chart.viewId ?? "root"}</output>
       <output aria-label="Resolved active">{chart.activeId ?? "none"}</output>
+      <output aria-label="Treemap context renders">{renders.current}</output>
     </TreemapChart.Content>
   );
 }
@@ -457,18 +460,27 @@ export function TreemapHost() {
 
             {!params.has("omit-tooltip") && <TreemapChart.Tooltip valueAnimation="shuffle" />}
             {params.has("shared-legend") ? <TreemapChart.Legend /> : <TreemapChart.ColorLegend />}
-            <TreemapChart.DataTable
-              rowProps={(node) =>
-                node.id === "platforms"
-                  ? {
-                      hidden: params.get("table-native") === "hidden",
-                      inert: params.get("table-native") === "inert",
-                    }
-                  : {}
-              }
-              caption="Allocation values and signed change"
-              scope={params.has("table-root") ? "root" : "view"}
-            />
+            {params.has("custom-table") ? (
+              <TreemapChart.DataTable
+                caption="Custom allocation values"
+                headers={<th scope="col">Custom name</th>}
+              >
+                {(node) => <td>{node.label}</td>}
+              </TreemapChart.DataTable>
+            ) : (
+              <TreemapChart.DataTable
+                rowProps={(node) =>
+                  node.id === "platforms"
+                    ? {
+                        hidden: params.get("table-native") === "hidden",
+                        inert: params.get("table-native") === "inert",
+                      }
+                    : {}
+                }
+                caption="Allocation values and signed change"
+                scope={params.has("table-root") ? "root" : "view"}
+              />
+            )}
             {params.has("content-control") && (
               <TreemapChart.Content>
                 <button type="button">Portal action</button>

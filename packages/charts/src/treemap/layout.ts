@@ -137,20 +137,6 @@ export function layoutTreemap<T>(
   return { rectangles, cache, total };
 }
 
-export function nearestTreemapAncestor<T>(
-  id: string | null,
-  model: TreemapModel<T>,
-  previous: TreemapModel<T> | undefined,
-): string | null {
-  if (id === null || model.byId.has(id)) return id;
-  const path = previous?.byId.get(id)?.path ?? [];
-  for (let index = path.length - 2; index >= 0; index--) {
-    const candidate = path[index];
-    if (candidate !== undefined && model.byId.has(candidate)) return candidate;
-  }
-  return null;
-}
-
 /** Directional navigation prioritizes the nearest neighbor in the requested half-plane. */
 export function treemapNeighbor<T>(
   items: readonly TreemapRectangle<T>[],
