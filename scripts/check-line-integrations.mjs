@@ -63,6 +63,7 @@ for (const row of compatibilityMatrix) {
           "framer-motion": row.versions["framer-motion"],
           "motion-dom": row.versions["motion-dom"],
           "motion-utils": row.versions["motion-utils"],
+          csstype: row.versions.csstype,
         },
       }),
     );
