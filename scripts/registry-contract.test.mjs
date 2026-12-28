@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
   coreVersion,
-  itemNameFor,
   registryCss,
   registryEndpoint,
   registryHomepage,
@@ -35,7 +34,7 @@ const itemSchema = z.object({
 const catalogSchema = z.object({
   $schema: z.literal("https://ui.shadcn.com/schema/registry.json"),
   name: z.literal("kind-ui"),
-  homepage: z.literal("https://kindui.dev/charts/"),
+  homepage: z.literal("https://github.com/kind-ui/charts"),
   items: z.array(itemSchema),
 });
 const readJson = (file) => /** @type {unknown} */ (JSON.parse(readFileSync(file, "utf8")));
@@ -94,12 +93,9 @@ test("installed compositions equal canonical preview and copied source bytes", (
     assert.ok(file);
     assert.equal(file.path, `components/${definition.name}.tsx`);
     assert.equal(file.target, `@components/${definition.name}.tsx`);
-    const canonical = readFileSync(
-      path.join(root, `apps/docs/examples/${definition.exampleId}/example.tsx`),
-      "utf8",
-    );
+    const canonical = readFileSync(path.join(root, definition.source), "utf8");
     assert.equal(file.content, canonical);
-    assert.match(canonical, /["']use client["'];/);
+    assert.match(canonical, /^(\/\/.*\n)*"use client";/);
     assert.match(canonical, /from ["']@kind-ui\/charts["']/);
     assert.doesNotMatch(canonical, /from ["'](?:\.\.?\/|@\/)/);
   }
@@ -121,7 +117,7 @@ test("directory submission entry has the production namespace, endpoint and revi
   const entry = z
     .object({
       name: z.literal("@kind-ui"),
-      homepage: z.literal("https://kindui.dev/charts/"),
+      homepage: z.literal("https://github.com/kind-ui/charts"),
       url: z.literal("https://kindui.dev/r/{name}.json"),
       description: z.string().min(1),
       logo: z.string().startsWith("<svg"),
@@ -134,10 +130,7 @@ test("directory submission entry has the production namespace, endpoint and revi
   }
 });
 
-test("lookup and policy reject missing examples, nested names and absent dependencies", () => {
-  assert.equal(itemNameFor("line"), "line-chart");
-  assert.equal(itemNameFor("radial-activity"), "activity-rings");
-  assert.throws(() => itemNameFor("line-smooth"), /No registry installation/);
+test("policy rejects nested names and absent dependencies", () => {
   const first = catalog.items[0];
   assert.ok(first);
   assert.equal(itemSchema.safeParse({ ...first, name: "charts/line-chart" }).success, false);
@@ -146,19 +139,15 @@ test("lookup and policy reject missing examples, nested names and absent depende
 });
 
 test("Candlestick has a canonical flat registry address and exact editable source", () => {
-  assert.equal(itemNameFor("candlestick"), "candlestick-chart");
-  const definition = registryItems.find((item) => item.exampleId === "candlestick");
+  const definition = registryItems.find((item) => item.name === "candlestick-chart");
   assert.ok(definition);
-  assert.equal(definition.name, "candlestick-chart");
+  assert.equal(definition.source, "apps/docs/examples/candlestick/basic.tsx");
   const item = itemSchema.parse(readJson(path.join(output, "candlestick-chart.json")));
   const file = item.files[0];
   assert.ok(file);
   assert.equal(file.path, "components/candlestick-chart.tsx");
   assert.equal(file.target, "@components/candlestick-chart.tsx");
-  assert.equal(
-    file.content,
-    readFileSync(path.join(root, "apps/docs/examples/candlestick/example.tsx"), "utf8"),
-  );
+  assert.equal(file.content, readFileSync(path.join(root, definition.source), "utf8"));
   assert.equal(
     new URL(`${definition.name}.json`, registryEndpoint).pathname,
     "/r/candlestick-chart.json",

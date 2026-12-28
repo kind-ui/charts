@@ -1,165 +1,142 @@
 ---
 title: Candlestick Chart
-description: Inspect OHLC prices, aligned volume and live market history.
+description: Inspect OHLC prices, aligned volume and navigable market history.
 ---
 
-<ChartExample id="candlestick" />
+import CandlestickExample from "../../../examples/candlestick/basic";
+import CandlestickUpdatesExample from "../../../examples/candlestick/updates";
+import CandlestickBoundedExample from "../../../examples/candlestick/bounded";
+
+Use a candlestick chart to inspect open, high, low and close values across ordered price intervals. Add volume, a current-price marker and history controls only when the feed needs them.
+
+<Example caption="Hover a candle, or focus the chart and press the arrow keys, to inspect its interval.">
+  <CandlestickExample />
+
+  <include cwd lang="tsx">./examples/candlestick/basic.tsx</include>
+</Example>
 
 ## Installation
 
-<ChartInstallation id="candlestick" />
+```bash tab="shadcn"
+npx shadcn@latest add @kind-ui/candlestick-chart
+```
+
+```bash tab="npm"
+npm install @kind-ui/charts motion recharts
+```
+
+## Composition
+
+```text
+CandlestickChart
+├── CandlestickChart.Background
+├── CandlestickChart.Grid
+├── CandlestickChart.XAxis
+├── CandlestickChart.YAxis
+├── CandlestickChart.Series
+│   └── CandlestickChart.Mark
+├── CandlestickChart.Volume
+├── CandlestickChart.Overlay
+├── CandlestickChart.ReferenceLine
+├── CandlestickChart.CurrentPrice
+├── CandlestickChart.Crosshair
+├── CandlestickChart.Tooltip
+├── CandlestickChart.Legend
+├── CandlestickChart.Readout
+├── CandlestickChart.Table
+├── CandlestickChart.Controls
+├── CandlestickChart.HistoryNavigator
+└── CandlestickChart.Content
+```
+
+`CandlestickChart` owns validated financial geometry, viewport state and keyboard/pointer inspection, and draws only the parts you add. `Series` draws the OHLC marks. `Volume` uses the same time coordinates, while overlays stay on the price scale.
 
 ## Usage
 
-Compose only the financial parts your app needs. `CurrentPrice` follows the latest nongap candle close; it is not a separate live quote or trade.
+### Data
 
-```tsx title="Composition sketch"
-import { CandlestickChart } from "@kind-ui/charts";
+Pass ordered observations with unique times. OHLC values must satisfy `low <= open/close <= high`; volume must be nonnegative. Use `{ time, gap: true }` for a known missing interval instead of inventing prices. `timeMode` is `"epoch-ms"` for numeric timestamps or `"business-date"` for `YYYY-MM-DD`.
 
-<CandlestickChart data={candles} config={config} timeMode="epoch-ms"
-  aria-label="ETH/USD one-minute prices" height={340} legendPosition="top"
-  formatTime={formatTime} formatPrice={formatPrice} formatVolume={formatVolume} animate>
-  <CandlestickChart.Grid vertical={false} />
-  <CandlestickChart.XAxis />
-  <CandlestickChart.YAxis orientation="right" />
-  <CandlestickChart.Series seriesKey="price" />
-  <CandlestickChart.Volume seriesKey="volume" axisProps={{ hide: true }} />
-  <CandlestickChart.Crosshair />
-  <CandlestickChart.CurrentPrice seriesKey="price" />
-  <CandlestickChart.Readout valueAnimation="shuffle" />
-  <CandlestickChart.Controls />
-  <CandlestickChart.HistoryNavigator />
-</CandlestickChart>
-```
+Use `accessors` when your records have different field names. Formatters own display precision and units; the chart does not calculate indicators, exchange calendars, decimal arithmetic or tick-size rules.
 
-Use `Tooltip` for on-demand detail, `Content` for app controls and `Legend` for series actions. Omitted parts stay absent.
+### Viewport and Inspection
 
-## Live updates and history
+`defaultViewport` sets the initial logical range. Use `viewport` with `onViewportChange` when the application owns navigation, and `followLatest` to keep an appended interval at the latest edge without pulling a reader away from older history.
 
-Replace, append, correct or prepend immutable observations. Pause, Resume and Step demonstrate the update paths.
+Left/Right and Home/End move inspection. Enter or Space selects a candle, Escape clears it, Shift+arrows pan, Plus/Minus zoom and `0` fits the history. `Controls` and `HistoryNavigator` provide pointer alternatives to zooming and dragging.
 
-<ChartExample id="candlestick-updates" />
+`CurrentPrice` follows the latest nongap close in the supplied observations; it is not an independent quote or trade. `Readout` is the persistent accessible value alternative. Add it with `className="sr-only"` when the graph should remain visually primary. Use `Table` only when the product explicitly needs a visible tabular alternative.
 
-Use `viewport` and `onViewportChange` for application-owned navigation. `followLatest` follows appends only from the latest edge; historical browsing stays anchored.
+### Immutable Updates
 
-## Bounded quotes
+Replace, append, correct or prepend observations without mutating the previous array. Replacements keep time identity, prepends preserve surviving history anchors and removing a selected interval clears the selection.
 
-Simulated bid OHLC stays bounded to the contract payout. It does not imply trades, volume or the opposite outcome.
+<Example caption="Replace the partial interval or append the next one; the explicit gap remains a gap.">
+  <CandlestickUpdatesExample />
 
-<ChartExample id="candlestick-binary" />
+  <include cwd lang="tsx">./examples/candlestick/updates.tsx</include>
+</Example>
 
-## Loading State
+### Bounds and Overlays
 
-Set `loading` with a descriptive `loadingLabel`, and use `empty` for a valid feed with no observations. Feed errors and retry behavior remain app-owned.
+`priceBounds` validates every observation; `priceDomain` controls the visible clipping range. A log scale requires positive prices. `Overlay` reads a caller-computed value from each original row and joins gaps only when you opt into `connectNulls`.
 
-<ChartExample id="candlestick" variant="loading" />
+<Example caption="Custom accessors map bounded bid quotes into the OHLC contract.">
+  <CandlestickBoundedExample />
 
-## Shared components
+  <include cwd lang="tsx">./examples/candlestick/bounded.tsx</include>
+</Example>
 
-Keep the frame, series actions and readout presentation aligned with these components.
+### Motion, Loading and Empty Feeds
 
-| Component | Purpose |
-| --- | --- |
-| [Chart frame](/docs/chart-components/chart/) | Share colors, visibility, interaction and loading state. |
-| [SeriesConfig](/docs/chart-components/series-config/) | Name price, volume and indicator series. |
-| [Axes and grid](/docs/chart-components/axes-grid/) | Style time and price axes and comparison guides. |
-| [Legend](/docs/chart-components/legend/) | Identify series and focus by dimming other marks. |
-| [Tooltip](/docs/chart-components/tooltip/) | Share row styling and animated numbers with optional floating inspection. |
+Set `animate` to reveal the chart and animate the latest interval. Reduced-motion readers get immediate geometry. Set `loading` with a descriptive `loadingLabel`; use `empty` for a valid feed with no observations. Request errors, retry and cancellation remain application-owned.
 
-`Grid`, `Legend` and `Background` use shared components. Financial axis adapters retain time/price geometry. `Content` mounts consumer HTML outside the plot, following `legendPosition`; controls and the navigator stay below it. Readout and Tooltip use the same formatted number presentation without requiring both parts.
-
-## API reference
+## API Reference
 
 ### CandlestickChart
 
-| Prop | Default | Purpose |
-| --- | --- | --- |
-| `data` | Required | Ordered immutable observations with unique times. |
-| `timeMode` | Required | `"epoch-ms"` or `"business-date"` (`YYYY-MM-DD`). |
-| `config`, accessible name, `children` | Required | Shared metadata, named frame and explicit composition. |
-| `accessors` | Standard keys | Typed keys/functions for custom records; callbacks retain `point.original`. |
-| `formatTime`, `formatPrice`, `formatVolume` | `String` | Instrument-specific time, precision and units; axis ticks may omit the point. |
-| `spacing` | `"ordinal"` | Equal supplied-interval slots, or `"elapsed"` time distances. |
-| `priceScale`, `autoscale` | `"linear"`, `"visible"` | Positive-only log scaling, or autoscale over `"all"` observations. |
-| `priceDomain`, `priceBounds` | — | Fixed display clipping range versus validated observation bounds. |
-| `pricePadding` | `0.05` | Nonnegative fraction of the computed domain span. |
-| `volumeRatio` | `0.22` | Plot-height fraction reserved when Volume is composed; greater than zero and less than `0.5`. |
-| `viewport`, `defaultViewport`, `onViewportChange` | Fit supplied history | Controlled or initial logical range; callback includes reason and visible endpoint times. |
-| `followLatest`, `overscan` | `false`, `1` | Follow appends at the latest edge; draw extra real records around the viewport. |
-| `selection`, `defaultSelection`, `onSelectionChange` | `null` | Persistent time identity and original-point callback. |
-| `onInspect` | — | Report the inspected original point or `null`. |
-| `animate`, `loading`, `loadingLabel`, `empty` | Shared defaults | Motion, accessible loading and empty presentation. |
-| Sizing, native chart presentation, `frameProps` | Shared frame | Plot sizing/presentation and outer HTML props/ref. |
+<auto-type-table path="../../../../../packages/charts/src/candlestick/chart.tsx" name="CandlestickChartOptions" type='Pick<CandlestickChartProps<CandlestickRecord>, "config" | "data" | "timeMode" | "accessors" | "spacing" | "viewport" | "defaultViewport" | "onViewportChange" | "followLatest" | "overscan" | "selection" | "defaultSelection" | "onSelectionChange" | "onInspect" | "priceScale" | "autoscale" | "priceDomain" | "priceBounds" | "pricePadding" | "volumeRatio" | "formatTime" | "formatPrice" | "formatVolume" | "aria-label" | "aria-labelledby" | "animate" | "loading" | "loadingLabel" | "empty" | "legendPosition" | "frameProps">' />
 
-### CandlestickChart.Series and Mark
+### CandlestickChart.Series
 
-| Part / prop | Default | Purpose |
-| --- | --- | --- |
-| `Series.seriesKey` | Required | Configured price-series identity. |
-| `rising`, `falling`, `unchanged` | Shared direction colors | Candle close-versus-open paint. |
-| `barSize`, `maxBarSize` | Automatic, `24` | Candle width and its maximum. |
-| `markProps`, `shape(props)` | Default Mark | Native SVG group props or a custom candle renderer. |
-| `Mark` | Wick and body/doji | Accepts supplied pixel geometry: `center`, `width`, `open`, `high`, `low`, `close`, `direction`, plus native SVG group props/ref. |
+<auto-type-table path="../../../../../packages/charts/src/candlestick/marks.tsx" name="CandlestickSeriesProps" />
 
-### CandlestickChart.Volume and Overlay
+### CandlestickChart.Volume
 
-| Part / prop | Default | Purpose |
-| --- | --- | --- |
-| `Volume.seriesKey` | Required | Configured volume-series identity. |
-| `Volume.axisProps` | Independent volume axis | Native tick/axis presentation; scale and time alignment remain chart-owned. |
-| Direction colors, `fill`, `fillOpacity`, `shape` | Direction paint | Volume presentation and custom native bars. |
-| `Overlay.seriesKey`, `dataKey` | Required | Caller-computed indicator on the price scale, read from original rows. |
-| `Overlay.includeInDomain` | `false` | Include indicator values in autoscaling. |
-| Native line props | Native presentation | Stroke, curve, missing-value gaps and `connectNulls`. |
+<auto-type-table path="../../../../../packages/charts/src/candlestick/marks.tsx" name="CandlestickVolumeProps" />
 
-### CandlestickChart.Readout and Tooltip
+### CandlestickChart.Overlay
 
-| Prop | Default | Purpose |
-| --- | --- | --- |
-| `Readout.children(point, selection)` | Time, OHLC, volume, state and change | Custom persistent content; inspection falls back to latest, independent of selection. |
-| `Tooltip.children(point, selection)` | Time, OHLC, volume and state | Optional floating content for inspection or selected candle. |
-| `valueAnimation` | None | `"shuffle"` animates formatted digits with shared reduced-motion handling. |
-| Native div props/ref | — | Class, styles, attributes, handlers and ref. |
-| `Tooltip.maxWidth` | `260` | Maximum floating width in pixels. |
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickOverlayProps" />
 
-Readout announces inspected values politely without announcing every automatic feed update. When Readout is composed, Tooltip does not also announce changes. Custom content owns its own value presentation.
+### CandlestickChart.Readout
 
-### CandlestickChart.Crosshair and CurrentPrice
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickReadoutProps" />
 
-| Part / prop | Default | Purpose |
-| --- | --- | --- |
-| `Crosshair.mode` | `"free"` | Pointer X/Y guides, or `"snap"` to the candle; keyboard inspection anchors to its close. |
-| `Crosshair.showLabels`, `labelProps` | `true`, — | Time/price labels and native text props/ref. |
-| `CurrentPrice.seriesKey` | — | Optional shared price-series identity. |
-| `orientation`, `lineVisible`, `axisLabelVisible` | `"right"`, `true`, `true` | Latest-price tag side and explicit line/tag visibility. |
-| Direction colors, `labelTextColor` | Shared colors, `"white"` | Latest-price tick-direction paint, independent of candle direction. |
-| `lineProps`, `labelProps`, `children(point, label)` | Native line and tag | Presentation, handlers, refs or custom price-tag content. |
+### CandlestickChart.Tooltip
 
-Both accept native SVG group presentation. Latest-price and crosshair labels share axis-label collision handling.
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickTooltipProps" />
 
-### CandlestickChart.Controls and HistoryNavigator
+### CandlestickChart.Table
 
-| Part / prop | Default | Purpose |
-| --- | --- | --- |
-| `Controls.zoomFactor`, `disabled` | `1.5`, `false` | Finite zoom step greater than one; disable the controls. |
-| `zoomInProps`, `zoomOutProps`, `resetProps` | Styled buttons | Native button content, handlers, styles and refs. |
-| `HistoryNavigator.height` | `56` | Overview height; a separate row reserves time-tag space. |
-| `overviewProps`, `brushProps` | Line and range handles | Native overview/brush presentation; geometry remains chart-owned. |
-| `brushProps.tickFormatter`, `alwaysShowText` | Chart formatter, `false` | Time-tag formatting and visibility. |
-| Native fieldset props/ref | — | Container presentation, attributes and handlers. |
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickTableProps" />
 
-### CandlestickChart.Table and reference marks
+### CandlestickChart.Crosshair
 
-`Table` requires `caption`, accepts native table props/ref and shows current original observations, explicit gaps and selection. `renderMetadata(point)` and `metadataLabel` add original-row metadata.
+<auto-type-table path="../../../../../packages/charts/src/candlestick/parts.tsx" name="CandlestickCrosshairProps" />
 
-`ReferenceLine` accepts native price/time coordinates and presentation, clipped to the price region. Ordinal X coordinates are logical indexes; elapsed X coordinates are numeric time. References do not extend the price domain. Axis presentation follows the shared axis contracts; the root owns financial scale geometry.
+### CandlestickChart.CurrentPrice
 
-## Data and financial ownership
+<auto-type-table path="../../../../../packages/charts/src/candlestick/current-price.tsx" name="CandlestickCurrentPriceProps" />
 
-`CandlestickRecord` is a complete `{ time, open, high, low, close, volume?, state? }` observation or an explicit `{ time, gap: true, state? }`. Times must be strictly ascending and unique. OHLC values must be finite and satisfy `low <= min(open, close) <= max(open, close) <= high`. Volume is nonnegative; missing and zero remain distinct. Gaps keep their time slots without fabricated candle glyphs. `state` is metadata.
+### CandlestickChart.Controls
 
-Price bounds validate observations rather than clamp them. Fixed domains control display clipping. Log scales require positive values. Formatting controls display precision; the chart does not provide decimal arithmetic, tick-size validation, exchange calendars or indicator calculations. Volume shares the price chart's time coordinates; independent financial panes and cross-chart synchronization are not implied.
+<auto-type-table path="../../../../../packages/charts/src/candlestick/controls.tsx" name="CandlestickControlsProps" />
 
-Use controlled or uncontrolled state consistently for each mount. Replacements retain identities, prepends preserve surviving history anchors and removal clears the affected selection. Left/Right and Home/End inspect; Enter/Space select; Escape clears. Shift+arrows pan, Plus/Minus zoom and `0` fits history. Pointer/touch inspection, panning and the navigator use the same viewport; consumer handlers run first and may prevent defaults.
+### CandlestickChart.HistoryNavigator
 
-For custom controlled windows, the exported fit, normalize, pan, zoom and reconcile helpers use the chart's own validation. Scale/domain helpers remain available for advanced consumers. [Shared chart configuration](/docs/chart-components/chart/) covers frame and interaction ownership.
+<auto-type-table path="../../../../../packages/charts/src/candlestick/history-navigator.tsx" name="CandlestickHistoryNavigatorProps" />
+
+<Caption>
+  `CandlestickChart` also takes the supported presentation props of Recharts' [BarChart](https://recharts.github.io/en-US/api/BarChart/). Financial axes, scales, data, layout and responsive sizing remain chart-owned.
+</Caption>
