@@ -1,4 +1,39 @@
-import { defineConfig, defineDocs } from "fumadocs-mdx/config";
-export const docs = defineDocs({ dir: "content/docs" });
-export const primitives = defineDocs({ dir: "content/primitives" });
-export default defineConfig();
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "fumadocs-mdx/config";
+import {
+  createFileSystemGeneratorCache,
+  createGenerator,
+  type GenerateOptions,
+  remarkAutoTypeTable,
+} from "fumadocs-typescript";
+
+// Resolved from this module so a workspace host compiling these docs from its own root finds them.
+const generator = createGenerator({
+  tsconfigPath: fileURLToPath(new URL("tsconfig.json", import.meta.url)),
+  cache: createFileSystemGeneratorCache(
+    fileURLToPath(new URL(".next/fumadocs-typescript", import.meta.url)),
+  ),
+});
+
+const written = (type: string) => type.replace(/ \| undefined$/, "");
+
+// Spells out string unions behind an alias (`PointStyle` reads `"default" | "border" | "colored-border"`),
+// and shows short types as written rather than as "union"; `?` already says a prop is optional.
+const transform: GenerateOptions["transform"] = function (entry, type) {
+  const declared = written(entry.type);
+  if (type.isUnionType()) {
+    const members = type
+      .getTypes()
+      .map((member) => this.checker.typeToString(member))
+      .filter((member) => member !== "undefined");
+    if (members.every((member) => member.startsWith('"'))) entry.type = members.join(" | ");
+  }
+  const short = [written(entry.type), declared].find((each) => each.length <= 40);
+  if (short) entry.simplifiedType = short;
+};
+
+export default defineConfig({
+  mdxOptions: {
+    remarkPlugins: [[remarkAutoTypeTable, { generator, options: { transform } }]],
+  },
+});

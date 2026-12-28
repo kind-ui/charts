@@ -19,6 +19,8 @@ const common = {
   typescript: "5.9.3",
   next: "16.3.8",
   "lucide-react": "1.50.0",
+  // csstype 3.2.4 adds CSS `pathLength`, which breaks framer-motion's MotionStyle (TS2320).
+  csstype: "3.2.3",
 };
 
 /** @type {readonly CompatibilityRow[]} */

@@ -96,7 +96,10 @@ void (
         return item.datum.metadata.unit;
       }}
     </TreemapChart.Tooltip>
-    <TreemapChart.DataTable<MetadataRecord> caption="All resources">
+    <TreemapChart.DataTable<MetadataRecord>
+      caption="All resources"
+      headers={<th scope="col">Unit</th>}
+    >
       {(item) => {
         inspect(item);
         return <td>{item.datum.metadata.unit}</td>;
@@ -266,6 +269,7 @@ void [wrongVisibility, wrongDefaultVisibility, wrongVisibilityCallback];
 
 const tablePresentation: TreemapDataTableProps<MetadataRecord> = {
   caption: "Resource metadata",
+  headers: <th scope="col">Unit</th>,
   rowProps: (node) => ({
     className: node.datum.metadata.unit,
     ref: createRef<HTMLTableRowElement>(),
@@ -281,6 +285,13 @@ const tablePresentation: TreemapDataTableProps<MetadataRecord> = {
   },
 };
 void (<TreemapChart.DataTable<MetadataRecord> {...tablePresentation} />);
+
+// @ts-expect-error Custom row cells require matching consumer-owned headers.
+const tableWithoutHeaders: TreemapDataTableProps<MetadataRecord> = {
+  caption: "Mismatched resource metadata",
+  children: (item) => <td>{item.datum.metadata.unit}</td>,
+};
+void tableWithoutHeaders;
 
 const conflictingRowCells: TreemapDataTableProps<MetadataRecord> = {
   caption: "Conflicting row presentation",

@@ -41,7 +41,7 @@ versioning or authorize publication now.
 
 ## Artifact and publication
 
-Only canonical `bhaveshchow20/kind-ui` main pushes and explicit main dispatches
+Only canonical `kind-ui/charts` main pushes and explicit main dispatches
 enter the pipeline. A real version transition runs the full Node 22 validation
 used by the current release workflow. Publication depends on validation and
 artifact verification. Required PR CI remains the separate fail-closed “All checks”
@@ -81,7 +81,7 @@ After the publisher succeeds, including anonymous npm integrity verification,
 the separate `github-release` job creates `@kind-ui/charts@<version>` at the
 exact validated source commit. Its release notes use that version's changelog
 section and record the archive filename, SHA-256 and npm integrity. It uploads
-no archive and uses only the existing GitHub workflow token.
+no npm archive and uses only the existing GitHub workflow token.
 
 A rerun accepts an existing tag only when it resolves to the exact source
 commit, and an existing release only when its version, commit, notes and
@@ -98,6 +98,21 @@ GitHub release job. A later workflow dispatch cannot backfill a missing release.
 If the original job can no longer be retried, stop for a separately reviewed
 recovery; do not weaken release intent or publish another package version.
 
+## Site handoff
+
+kindui.dev serves the Charts docs and registry from a release asset. Only when
+the repository variable `KINDUI_HOSTING` is `true`, the `github-release` job
+installs dependencies, runs `npm run build:docs` (base path `/docs/charts`),
+`npm run build:registry` and `node scripts/pack-site.mjs`, which packs
+`apps/docs/out` as `docs/` and `artifacts/registry/r` as `r/` into
+`artifacts/site/charts-site-<version>.tar.gz` with a `.sha256` file, and fails
+naming any missing input. `scripts/github-release.mjs` checks that checksum,
+creates the release as a draft, uploads both files and only then publishes it,
+so a release never lacks them while hosting is on. A rerun finishes a leftover
+draft with matching metadata, replaces incomplete uploads, and attaches missing
+assets to an existing release. With the variable unset, the job and release are
+unchanged. This setup does not set the variable.
+
 ## Approved identity and activation
 
 The approved draft activates only the publisher's OIDC identity. Its condition
@@ -108,7 +123,7 @@ The existing local 0.1.1 publication does not prove that hosted OIDC works; no
 extra package version is published to test setup.
 
 The approved npm trust is limited to `@kind-ui/charts`, GitHub repository
-`bhaveshchow20/kind-ui`, workflow filename `release.yml`, environment
+`kind-ui/charts`, workflow filename `release.yml`, environment
 `npm-release`, and direct `npm publish`. It does not grant dist-tag management
 or introduce a token. Release jobs retain npm 11.9. A setup-only official npm
 11.21 CLI can configure trust without changing the repository toolchain.
@@ -116,8 +131,8 @@ or introduce a token. Release jobs retain npm 11.9. A setup-only official npm
 The GitHub environment allows the branch `main` only. The publisher alone gets
 `id-token: write`; `github-release` alone gets `contents: write` in this release
 workflow, and the remaining jobs retain `contents: read`. The OIDC subject is
-`repo:bhaveshchow20/kind-ui:environment:npm-release`, and the workflow is
-`bhaveshchow20/kind-ui/.github/workflows/release.yml@refs/heads/main`.
+`repo:kind-ui/charts:environment:npm-release`, and the workflow is
+`kind-ui/charts/.github/workflows/release.yml@refs/heads/main`.
 Do not cache release dependencies or outputs.
 
 The approved repository Actions setting permits version PR creation while the
@@ -140,7 +155,7 @@ read verified its configuration:
 - Package: `@kind-ui/charts`
 - Provider: GitHub
 - Trust ID: `1a7824a6-aa41-4b89-9e1a-6ec4a36c8402`
-- Repository: `bhaveshchow20/kind-ui`
+- Repository: `kind-ui/charts`
 - Workflow: `release.yml`
 - Environment: `npm-release`
 - Registry permissions: `createPackage`, `createStagedPackage`
