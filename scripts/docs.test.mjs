@@ -100,3 +100,13 @@ test("Candlestick ships its basic docs example through the flat registry", () =>
     source: "apps/docs/examples/candlestick/basic.tsx",
   });
 });
+
+test("Candlestick documents custom marks and explicit gaps accessibly", () => {
+  const page = read(new URL("components/candlestick.mdx", content));
+  const updates = read(new URL("examples/candlestick/updates.tsx", docs));
+
+  assert.doesNotMatch(page, /CandlestickChart\.Series\n│\s+└── CandlestickChart\.Mark/);
+  assert.match(page, /`Mark` is the SVG helper for a custom `Series` `shape`/);
+  assert.match(updates, /frameProps=\{\{ "aria-describedby": gapDescriptionId \}\}/);
+  assert.match(updates, /className="sr-only">[\s\S]*Feed unavailable/);
+});

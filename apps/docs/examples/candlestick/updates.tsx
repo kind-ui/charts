@@ -1,7 +1,7 @@
 "use client";
 
 import { CandlestickChart, type CandlestickRecord, type SeriesConfig } from "@kind-ui/charts";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 const start = Date.UTC(2026, 9, 13, 8);
 const hour = 60 * 60 * 1000;
@@ -26,6 +26,7 @@ const formatTime = (value: number | string) =>
   });
 
 export default function UpdatingCandlestickChart() {
+  const gapDescriptionId = useId();
   const [data, setData] = useState(initial);
 
   const replaceLatest = () => {
@@ -59,6 +60,9 @@ export default function UpdatingCandlestickChart() {
 
   return (
     <div className="min-w-0">
+      <p id={gapDescriptionId} className="sr-only">
+        The 10:00 UTC interval is an explicit gap: Feed unavailable.
+      </p>
       <div className="mb-3 flex flex-wrap justify-end gap-2">
         <button
           type="button"
@@ -84,6 +88,7 @@ export default function UpdatingCandlestickChart() {
         followLatest
         height={280}
         aria-label="Trade price intervals with an explicit feed gap"
+        frameProps={{ "aria-describedby": gapDescriptionId }}
         formatTime={formatTime}
         formatPrice={(value) => `$${value.toFixed(2)}`}
         margin={{ top: 12, right: 8, bottom: 4, left: 0 }}

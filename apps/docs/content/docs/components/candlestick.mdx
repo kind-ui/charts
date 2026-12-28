@@ -34,7 +34,6 @@ CandlestickChart
 ├── CandlestickChart.XAxis
 ├── CandlestickChart.YAxis
 ├── CandlestickChart.Series
-│   └── CandlestickChart.Mark
 ├── CandlestickChart.Volume
 ├── CandlestickChart.Overlay
 ├── CandlestickChart.ReferenceLine
@@ -49,7 +48,7 @@ CandlestickChart
 └── CandlestickChart.Content
 ```
 
-`CandlestickChart` owns validated financial geometry, viewport state and keyboard/pointer inspection, and draws only the parts you add. `Series` draws the OHLC marks. `Volume` uses the same time coordinates, while overlays stay on the price scale.
+`CandlestickChart` owns validated financial geometry, viewport state and keyboard/pointer inspection, and draws only the parts you add. `Series` draws the OHLC marks. `Mark` is the SVG helper for a custom `Series` `shape`, not a nested child. `Volume` uses the same time coordinates, while overlays stay on the price scale.
 
 ## Usage
 
