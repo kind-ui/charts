@@ -2,15 +2,13 @@
 
 Composable, interactive charts for React and Next.js. Designed for builders and AI agents.
 
-[Chart gallery](https://kindui.dev/charts) · [Documentation](https://kindui.dev/charts/docs/) · [npm package](https://www.npmjs.com/package/@kind-ui/charts)
-
-[![Kind UI chart gallery: line, area, bar, heatmap, radar and Sankey charts](apps/showcase/public/social/homepage-v1.png)](https://kindui.dev/charts)
+[Documentation](https://kindui.dev/docs/charts/) · [npm package](https://www.npmjs.com/package/@kind-ui/charts)
 
 [![npm version](https://img.shields.io/npm/v/@kind-ui/charts)](https://www.npmjs.com/package/@kind-ui/charts)
-[![CI](https://github.com/bhaveshchow20/kind-ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bhaveshchow20/kind-ui/actions/workflows/ci.yml)
-[![Docs](https://github.com/bhaveshchow20/kind-ui/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/bhaveshchow20/kind-ui/actions/workflows/docs.yml)
+[![CI](https://github.com/kind-ui/charts/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kind-ui/charts/actions/workflows/ci.yml)
+[![Docs](https://github.com/kind-ui/charts/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/kind-ui/charts/actions/workflows/docs.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-5865F2)](https://deepwiki.com/bhaveshchow20/kind-ui)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-5865F2)](https://deepwiki.com/kind-ui/charts)
 
 [Get started](#get-started) · [Explore charts](#explore-charts) · [AI agents](#ai-agents) · [Contribute](#contribute)
 
@@ -44,32 +42,32 @@ import { LineChart } from "@kind-ui/charts";
 
 Each chart takes `config`, an accessible name and explicit children such as `LineChart.XAxis`, `LineChart.Series` and `LineChart.Tooltip`. Add only the parts you need.
 
-Build that CSS with your Tailwind v4 Vite or PostCSS integration and import it at your application entry. In Next.js, import your CSS in the root layout and render interactive charts in a client component. The [installation guide](https://kindui.dev/charts/docs/installation/) includes build configuration and required peer dependencies.
+Build that CSS with your Tailwind v4 Vite or PostCSS integration and import it at your application entry. In Next.js, import your CSS in the root layout and render interactive charts in a client component. The [installation guide](https://kindui.dev/docs/charts/) includes build configuration and required peer dependencies.
 
-Copy a [complete line chart example](https://kindui.dev/charts/docs/components/line/), including its data and explicit chart parts. Examples render only the graph; your application owns any accessible data alternative. The [package reference](packages/charts/README.md) covers API defaults and limits.
+Copy a [complete line chart example](https://kindui.dev/docs/charts/components/line/), including its data and explicit chart parts. Examples render only the graph; your application owns any accessible data alternative. The [package reference](packages/charts/README.md) covers API defaults and limits.
 
 ## Explore charts
 
-Browse 14 chart families, with complete examples and code in the documentation:
+Browse 13 chart families, with complete examples and code in the documentation:
 
 | Use case | Chart guides |
 | --- | --- |
-| Trends and comparisons | [Line](https://kindui.dev/charts/docs/components/line/) · [Area](https://kindui.dev/charts/docs/components/area/) · [Bar](https://kindui.dev/charts/docs/components/bar/) · [Combo](https://kindui.dev/charts/docs/components/combo/) |
-| Parts and progress | [Pie / Donut](https://kindui.dev/charts/docs/components/pie/) · [Radar](https://kindui.dev/charts/docs/components/radar/) · [Radial / Activity rings](https://kindui.dev/charts/docs/components/radial/) |
-| Relationships and distributions | [Scatter / Bubble](https://kindui.dev/charts/docs/components/scatter/) · [Heatmap](https://kindui.dev/charts/docs/components/heatmap/) · [Histogram](https://kindui.dev/charts/docs/components/histogram/) · [Box plot](https://kindui.dev/charts/docs/components/box-plot/) |
-| Flow and change | [Sankey](https://kindui.dev/charts/docs/components/sankey/) · [Waterfall](https://kindui.dev/charts/docs/components/waterfall/) · [Funnel](https://kindui.dev/charts/docs/components/funnel/) |
+| Trends and comparisons | [Line](https://kindui.dev/docs/charts/components/line/) · [Area](https://kindui.dev/docs/charts/components/area/) · [Bar](https://kindui.dev/docs/charts/components/bar/) · [Combo](https://kindui.dev/docs/charts/components/combo/) |
+| Parts and progress | [Pie / Donut](https://kindui.dev/docs/charts/components/pie/) · [Radar](https://kindui.dev/docs/charts/components/radar/) · [Radial / Activity rings](https://kindui.dev/docs/charts/components/radial/) |
+| Relationships and distributions | [Scatter / Bubble](https://kindui.dev/docs/charts/components/scatter/) · [Heatmap](https://kindui.dev/docs/charts/components/heatmap/) · [Histogram](https://kindui.dev/docs/charts/components/histogram/) · [Box plot](https://kindui.dev/docs/charts/components/box-plot/) |
+| Flow and change | [Sankey](https://kindui.dev/docs/charts/components/sankey/) · [Waterfall](https://kindui.dev/docs/charts/components/waterfall/) |
 
-Explore [materials](https://kindui.dev/charts/docs/guides/materials/), [motion](https://kindui.dev/charts/docs/guides/motion/) and [accessibility](https://kindui.dev/charts/docs/guides/accessibility/) when adapting an example.
+Explore [materials](https://kindui.dev/docs/charts/guides/materials/), [motion](https://kindui.dev/docs/charts/guides/motion/) and [accessibility](https://kindui.dev/docs/charts/guides/accessibility/) when adapting an example.
 
 ## AI agents
 
 Install the Kind UI consumer skill:
 
 ```sh
-npx skills add bhaveshchow20/kind-ui --skill kind-ui-charts
+npx skills add kind-ui/charts --skill kind-ui-charts
 ```
 
-Start with the [documentation index](https://kindui.dev/charts/docs/llms.txt) and [agent consumer guide](https://kindui.dev/charts/docs/markdown/agents/consumer.md). Use the [complete reference](https://kindui.dev/charts/docs/llms-full.txt) when you need all documentation in one file. Each chart guide includes example setup files and prompts.
+Start with the [agent consumer guide](https://kindui.dev/docs/charts/guides/ai-agents/). The docs site serves each chart page as Markdown at `llms.mdx/docs/components/<family>.md`, with its example source and API tables. The example source also lives in [`apps/docs/examples/<family>/`](https://github.com/kind-ui/charts/tree/main/apps/docs/examples).
 
 ## Contribute
 

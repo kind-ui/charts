@@ -1,15 +1,11 @@
-export interface RegistryComposition {
-  exampleId: string;
+export interface RegistryItem {
   name: string;
   title: string;
   description: string;
-  coreRequirement: string;
+  source: string;
 }
-export const registryItems: RegistryComposition[];
-export function itemNameFor(exampleId: string): string;
+export const registryItems: RegistryItem[];
 export const coreVersion: string;
-/** Compatible Core requirement shared by all maintained compositions. */
-export function coreRequirementFor(exampleId: string): string;
 export const registryHomepage: string;
 export const registryEndpoint: string;
 export const sourcePaths: string[];
